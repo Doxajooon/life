@@ -1008,6 +1008,23 @@ body[data-layout="mobile"] #topChips{display:none}
 #viewToday>.jl-after{display:contents}
 body.jl-boot #viewToday{opacity:0;animation:jlBootShow 0s linear .9s forwards}
 @keyframes jlBootShow{to{opacity:1}}
+/* 75.18: polish */
+/* prayer times: equal padding on all sides (the right side had none, so the last cell touched the edge) */
+html body #prayerBox{padding:12px!important}
+/* the daytime sun: smaller and crisper instead of a big blurry blob behind the cards */
+html .jl-sky::before{width:130px;height:130px;margin:-65px 0 0 -65px;background:radial-gradient(circle,rgba(255,246,222,.85) 0%,rgba(255,228,164,.7) 12%,rgba(255,206,120,.42) 24%,rgba(255,190,110,.14) 44%,transparent 64%)}
+/* window buttons never stick to the field or the button above them */
+html .modal .stack>.btn:not(:first-child){margin-top:10px}
+/* 75.18: in-app confirmation window */
+.app-dlg-back{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,14,.62);opacity:0;transition:opacity .16s ease}
+.app-dlg-back.open{opacity:1}
+.app-dlg{width:min(100%,360px);padding:18px 18px 14px;border-radius:20px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 28px 90px rgba(0,0,0,.45);transform:translateY(8px);transition:transform .16s ease}
+.app-dlg-back.open .app-dlg{transform:none}
+.app-dlg-title{font-weight:800;font-size:1.05rem;margin-bottom:8px}
+.app-dlg-msg{color:var(--muted);font-size:.92rem;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.app-dlg-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.app-dlg-row .btn{min-height:44px;min-width:96px}
+html .app-dlg-yes.danger{background:linear-gradient(135deg,#e0455a,#b92a42);border-color:#e0455a;color:#fff}
 /* 75.17: touch targets. The round ticks keep their look but get a 44px invisible hit area; form checkboxes are bigger */
 html .jl-rstep>.check::before,html .jl-step>.check::before{content:"";position:absolute;inset:-12px;border-radius:50%}
 html .jl-rstep>.check,html .jl-step>.check{z-index:2}
@@ -1017,7 +1034,7 @@ html .debt-payment-toggle input[type="checkbox"]{width:22px;height:22px;flex:0 0
 /* 75.17: the gold «+» fades out while it sits on top of another button (a card's own «+», a tick, a delete cross) */
 .jl-fab{transition:opacity .18s ease,transform .18s ease}
 html .jl-fab.jl-fab-dodge{opacity:0;pointer-events:none;transform:scale(.85)}
-html[data-theme="dark"] #viewToday .jl-week #wkWhen,html[data-theme="dark"] #viewToday .jl-week-stats span{color:#eef3fb!important}
+html #viewToday .jl-week #wkWhen,html #viewToday .jl-week-stats span{color:#eef3fb!important}
 :root[data-theme="dark"] .jl-sky::after{background:linear-gradient(180deg,rgba(10,22,46,.55) 0%,rgba(10,22,46,.06) 26%,rgba(10,22,46,.08) 68%,rgba(10,22,46,.55) 100%)}
 /* 390px fixes: calendar period bar and debt-history buttons no longer run off the right edge */
 html .calendar-modal .calendar-range-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
@@ -2649,7 +2666,7 @@ html[data-theme="light"] #viewToday>.card.jl-week,html[data-theme="light"] #view
     <button class="v-row" type="button" id="setBackupRow"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-backup"></use></svg></span><span class="v-row-main"><b>Резервные копии</b><small>Копия за каждый день, 14 дней — вернуть в один тап</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
     <button class="v-row" type="button" id="setWeekRow"><span class="v-row-ico" style="--c:var(--cyan)"><svg class="ui-icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span><span class="v-row-main"><b>График по дням недели</b><small id="setWeekSub">Свои часы или выходной для каждого дня</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
     <button class="v-row" type="button" id="setAdvancedRow"><span class="v-row-ico" style="--c:var(--blue)"><svg class="ui-icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="v-row-main"><b>Расширенные настройки</b><small>Расписание дня, валюта, касса, AI, копия в файл</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
-    <div class="v-row"><span class="v-row-ico" style="--c:var(--muted)"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"></use></svg></span><span class="v-row-main"><b>О приложении</b><small><span data-app-name>Life</span> · офлайн-first · Supabase</small></span><span class="v-row-val jl-app-ver" id="appVersion">75.17</span></div>
+    <div class="v-row"><span class="v-row-ico" style="--c:var(--muted)"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"></use></svg></span><span class="v-row-main"><b>О приложении</b><small><span data-app-name>Life</span> · офлайн-first · Supabase</small></span><span class="v-row-val jl-app-ver" id="appVersion">74.9</span></div>
   </div>
 </section>
 
@@ -2702,7 +2719,7 @@ html[data-theme="light"] #viewToday>.card.jl-week,html[data-theme="light"] #view
 <script>
 'use strict';
 // the name and the version the person sees — change them only here (Android: strings.xml, Windows: .csproj <Product>)
-const APP_NAME='Life',APP_VERSION='75.17';
+const APP_NAME='Life',APP_VERSION='74.9';
 const KEY='LIFE_CONTROL_V52';
 const BACKUP_KEY='LIFE_CONTROL_V52_SNAPSHOT';
 const BACKUP2_KEY='LIFE_CONTROL_V52_SNAPSHOT_2';
@@ -3075,7 +3092,7 @@ async function deleteAccount(){
 async function cloudLogout(){
   let synced=!isCloudDirty();
   if(!synced){try{synced=await cloudAutoSync()}catch(e){synced=false}}
-  if(!synced&&!confirm('Последние изменения ещё не ушли в облако (нет сети?). Выйти всё равно? Тогда данные останутся на этом устройстве до следующего входа.'))return;
+  if(!synced&&!await appConfirm('Последние изменения ещё не ушли в облако (нет сети?). Выйти всё равно? Тогда данные останутся на этом устройстве до следующего входа.',{title:'Данные ещё не в облаке',ok:'Выйти всё равно',cancel:'Остаться',danger:true}))return;
   clearCloudDirty();const a=cloudAuth();try{if(a?.access_token)await supaFetch('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+a.access_token}})}catch(e){}setCloudAuth(null);try{localStorage.removeItem(CLOUD_BASE_KEY)}catch(e){}
   if(synced)await wipeLocalData(); // everything is safe in the cloud — nothing personal stays on the device
   location.reload()}
@@ -3343,6 +3360,30 @@ let _syncTried=false;
 function lsNum(k){try{return Number(localStorage.getItem(k))||0}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 /* 75.17: the gold «+» steps aside while it covers another control, so it never hides a card's own «+», a done-tick or a delete cross */
+/* 75.18: our own confirmation window instead of the system one (Android shows an ugly «https://appassets…» box). A script or test that replaces window.confirm still wins. */
+const _nativeConfirm=window.confirm;
+let _dlgQueue=Promise.resolve();
+function appConfirm(message,opts={}){
+  if(window.confirm!==_nativeConfirm)return Promise.resolve(window.confirm(message));
+  const run=()=>new Promise(resolve=>{
+    const prev=document.activeElement,back=document.createElement('div'),card=document.createElement('div');
+    back.className='app-dlg-back';card.className='app-dlg';card.setAttribute('role','alertdialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','appDlgTitle');card.setAttribute('aria-describedby','appDlgMsg');
+    const h=document.createElement('div'),p=document.createElement('div'),row=document.createElement('div'),no=document.createElement('button'),yes=document.createElement('button');
+    h.className='app-dlg-title';h.id='appDlgTitle';h.textContent=opts.title||'Подтвердите';
+    p.className='app-dlg-msg';p.id='appDlgMsg';p.textContent=message;
+    row.className='app-dlg-row';no.type=yes.type='button';no.className='btn app-dlg-no';no.textContent=opts.cancel||'Отмена';
+    yes.className='btn app-dlg-yes'+(opts.danger?' danger':' primary');yes.textContent=opts.ok||'ОК';
+    row.append(no,yes);card.append(h,p,row);back.append(card);document.body.append(back);
+    let done=false;
+    const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===no?yes:no).focus()}};
+    const finish=v=>{if(done)return;done=true;document.removeEventListener('keydown',onKey,true);back.remove();try{prev&&prev.focus&&prev.focus()}catch(e){}resolve(v)};
+    document.addEventListener('keydown',onKey,true);
+    no.onclick=()=>finish(false);yes.onclick=()=>finish(true);
+    back.addEventListener('click',e=>{if(e.target===back)finish(false)});
+    requestAnimationFrame(()=>{back.classList.add('open');(opts.danger?no:yes).focus()});
+  });
+  const q=_dlgQueue.then(run,run);_dlgQueue=q.catch(()=>{});return q;
+}
 let _fabDodgeRaf=0;
 function fabDodge(){_fabDodgeRaf=0;const f=$('quickAddBtn');if(!f)return;const r=f.getBoundingClientRect();let hit=false;
   if(r.width&&!document.body.classList.contains('modal-open')){const xs=[r.left+8,r.left+r.width/2,r.right-8],ys=[r.top+8,r.top+r.height/2,r.bottom-8];
@@ -4795,7 +4836,7 @@ function renderBudgets(){const list=$('budgetList');if(!list)return;const rows=A
   $$('[data-bank-edit]').forEach(b=>b.onclick=()=>openBudget(b.dataset.bankEdit));
   $$('[data-bank-top]').forEach(b=>b.onclick=()=>openBankTopup(b.dataset.bankTop));
   $$('[data-bank-spend]').forEach(b=>b.onclick=()=>openMoneyForm('expense',b.dataset.bankSpend));
-  $$('[data-del-budget]').forEach(b=>b.onclick=()=>{const x=state.budgets.find(y=>y.id===b.dataset.delBudget);if(!x||!confirm('Удалить банк «'+x.name+'»?'))return;state.budgets=state.budgets.filter(y=>y.id!==x.id);saveState();renderMoney();renderTodayLimit();toast('Банк удалён')})}
+  $$('[data-del-budget]').forEach(b=>b.onclick=async()=>{const x=state.budgets.find(y=>y.id===b.dataset.delBudget);if(!x||!await appConfirm('Удалить банк «'+x.name+'»?',{title:'Удалить банк?',ok:'Удалить',danger:true}))return;state.budgets=state.budgets.filter(y=>y.id!==x.id);saveState();renderMoney();renderTodayLimit();toast('Банк удалён')})}
 function openBudget(id=''){
   const b=id?(state.budgets||[]).find(x=>x.id===id):null;let emoji=b?bankIcon(b):'🍔';
   const stickerName=e=>(BANK_STICKERS.find(x=>x[0]===e)||[])[1]||'';
@@ -4818,7 +4859,7 @@ function openBudget(id=''){
   $('saveBudgetBtn').onclick=()=>{const name=$('budgetName').value.trim(),planned=Math.max(0,Number($('budgetPlanned').value)||0);if(!name||planned<=0){toast(name?'Укажи сумму на месяц':'Выбери стикер или впиши название');return}
     const same=(state.budgets||[]).find(x=>x!==b&&x.name.toLowerCase()===name.toLowerCase());if(same){toast('Такой банк уже есть',name);return}
     if(b)Object.assign(b,{name,planned,emoji});else state.budgets.push({id:uid(),name,planned,emoji,tops:[]});saveState();closeModal();renderMoney();renderTodayLimit();toast(b?'Банк сохранён':'Банк создан',`${emoji} ${name}: ${fmtMoney(planned)} в месяц`)};
-  if(b)$('delBudgetBtn').onclick=()=>{if(!confirm('Удалить банк «'+b.name+'»? Расходы останутся.'))return;state.budgets=state.budgets.filter(x=>x.id!==b.id);saveState();closeModal();renderMoney();renderTodayLimit();toast('Банк удалён')};
+  if(b)$('delBudgetBtn').onclick=async()=>{if(!await appConfirm('Удалить банк «'+b.name+'»? Расходы останутся.',{title:'Удалить банк?',ok:'Удалить',danger:true}))return;state.budgets=state.budgets.filter(x=>x.id!==b.id);saveState();closeModal();renderMoney();renderTodayLimit();toast('Банк удалён')};
 }
 
 
@@ -5292,7 +5333,7 @@ async function importJSON(ev){
     const text=await file.text();const parsed=JSON.parse(text);
     if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Файл не содержит корректное состояние '+APP_NAME+'.');
     if(!Array.isArray(parsed.profits)||!Array.isArray(parsed.expenses)||!Array.isArray(parsed.notes))throw new Error('Это не полный резервный файл '+APP_NAME+'.');
-    if(!confirm('Импорт заменит локальные данные текущего устройства. Перед импортом текущая версия останется в резервной копии. Продолжить?'))return;
+    if(!await appConfirm('Импорт заменит локальные данные текущего устройства. Перед импортом текущая версия останется в резервной копии. Продолжить?',{title:'Заменить данные импортом?',ok:'Импортировать',danger:true}))return;
     const current=JSON.stringify(state);
     try{localStorage.setItem(BACKUP2_KEY,current);localStorage.setItem(BACKUP_KEY,current)}catch(e){}
     state=normalize(parsed);
@@ -5704,7 +5745,7 @@ function openHabitEditor(id=''){
   const sync=()=>{$('hbTargetWrap').hidden=$('hbKind').value!=='weekly'};sync();$('hbKind').onchange=sync;
   $('hbSave').onclick=()=>{const title=$('hbTitle').value.trim();if(!title){toast('Напиши привычку');$('hbTitle').focus();return}const kind=$('hbKind').value,target=kind==='weekly'?Math.max(1,Math.min(7,Number($('hbTarget').value)||3)):kind==='weekdays'?5:7,avoid=$('hbType').value==='avoid';
     if(h){Object.assign(h,{title,kind,target,avoid});saveState();renderHabits();closeModal();toast('Привычка сохранена')}else{closeModal();addHabit(title,kind,target,avoid)}};
-  if(h)$('hbDelete').onclick=()=>{if(!confirm('Удалить привычку «'+h.title+'» и её отметки?'))return;state.habits=state.habits.filter(x=>x.id!==h.id);if(state.habitLog)delete state.habitLog[h.id];saveState();renderHabits();closeModal();toast('Привычка удалена')};
+  if(h)$('hbDelete').onclick=async()=>{if(!await appConfirm('Удалить привычку «'+h.title+'» и её отметки?',{title:'Удалить привычку?',ok:'Удалить',danger:true}))return;state.habits=state.habits.filter(x=>x.id!==h.id);if(state.habitLog)delete state.habitLog[h.id];saveState();renderHabits();closeModal();toast('Привычка удалена')};
   focusSoon('hbTitle',60);
 }
 
@@ -5742,7 +5783,7 @@ async function renderCloudCopies(){
         if(sum)sum.textContent=`${n.ops} ${plural(n.ops,'операция','операции','операций')} · ${n.goals} ${plural(n.goals,'цель','цели','целей')} · ${n.notes} ${plural(n.notes,'заметка','заметки','заметок')} · ${n.tasks} ${plural(n.tasks,'задача','задачи','задач')}`;
         b.dataset.ready='1';b.innerHTML=svgIcon('i-backup')+' Вернуть'}catch(e){if(sum)sum.textContent='Не удалось открыть: '+String(e?.message||e).slice(0,80)}finally{b.disabled=false}return}
     const c=b._copy;if(!c)return;
-    if(!confirm('Вернуть данные из облака на '+c.day+'? Всё, что добавлено после этого дня, будет заменено. Текущее состояние сначала сохранится отдельной копией.'))return;
+    if(!await appConfirm('Вернуть данные из облака на '+c.day+'? Всё, что добавлено после этого дня, будет заменено. Текущее состояние сначала сохранится отдельной копией.',{title:'Вернуть данные из облака?',ok:'Вернуть'}))return;
     try{await restoreSnapshot(c.state,'Из облачной копии на '+c.day)}catch(e){toast('Не удалось восстановить',String(e?.message||e))}
   });
 }
@@ -5753,7 +5794,7 @@ async function openBackups(){
   box.innerHTML=rows.length?rows.map(r=>`<div class="jl-backup"><div><b>${esc(new Date(String(r.id).slice(4)+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'}))}</b><small>${esc(backupSummary(r.payload))}</small></div><button class="btn small" type="button" data-bk="${esc(r.id)}">${svgIcon('i-backup')} Вернуть</button></div>`).join(''):'<div class="empty">Копий пока нет — первая появится сегодня автоматически.</div>';
   $$('[data-bk]').forEach(b=>b.onclick=async()=>{
     const r=rows.find(x=>x.id===b.dataset.bk);if(!r)return;
-    if(!confirm('Вернуть данные на '+String(r.id).slice(4)+'? Всё, что добавлено после этого дня, будет заменено. Текущее состояние сначала сохранится отдельной копией.'))return;
+    if(!await appConfirm('Вернуть данные на '+String(r.id).slice(4)+'? Всё, что добавлено после этого дня, будет заменено. Текущее состояние сначала сохранится отдельной копией.',{title:'Вернуть данные?',ok:'Вернуть'}))return;
     try{
       const restored=normalize(JSON.parse(r.payload));
       const db=await openLifeDB();if(db){await new Promise(res=>{try{const tx=db.transaction('backups','readwrite');tx.objectStore('backups').put({id:'day-0000-before-restore-'+Date.now(),savedAt:new Date().toISOString(),payload:JSON.stringify(state)});tx.oncomplete=res;tx.onerror=res}catch(e){res()}})}
@@ -6316,15 +6357,15 @@ function saveGoalEditor(){
   showView('viewGoal');
 }
 function syncOtherGoalCompletion(g){const p=goalProgress(g);if(p.done&&!g.completedAt){g.completedAt=new Date().toISOString();notify('Цель достигнута',g.title,'goals')}else if(!p.done)g.completedAt=''}
-function deleteGoal(id){
+async function deleteGoal(id){
   const g=goalById(id);if(!g||g.main)return;const saved=goalSavedOf(g);
-  if(!confirm(`Удалить цель «${g.title}»?${saved>0?`\nОтложенные ${fmtMoney(saved)} вернутся в кошелёк.`:''}`))return;
+  if(!await appConfirm(`Удалить цель «${g.title}»?${saved>0?`\nОтложенные ${fmtMoney(saved)} вернутся в кошелёк.`:''}`,{title:'Удалить цель?',ok:'Удалить',danger:true}))return;
   state.goals=state.goals.filter(x=>x.id!==id);saveState();renderAll();showView('viewGoal');toast('Цель удалена',saved>0?'Деньги вернулись в кошелёк.':'');
 }
 // Swap which goal lives in state.goal. Savings travel with their goal, so the wallet total does not change.
-function makeGoalMain(id){
+async function makeGoalMain(id){
   const next=goalById(id),cur=mainGoal();if(!next||!cur||next===cur)return;
-  if(!confirm(`Сделать «${next.title}» главной целью? Текущая главная цель останется в списке со всеми накоплениями.`))return;
+  if(!await appConfirm(`Сделать «${next.title}» главной целью? Текущая главная цель останется в списке со всеми накоплениями.`,{title:'Сменить главную цель?',ok:'Сделать главной'}))return;
   syncGoalFinanceCompletion();
   const f=state.goal.finance||{},gd=clone(state.goal);if(gd.finance)delete gd.finance.contributions;
   Object.assign(cur,{title:state.goal.title,description:state.goal.why||'',targetAmount:Math.max(0,Number(f.targetAmount)||0),targetDate:f.targetDate||'',manualSaved:Math.max(0,Number(f.manualSavedAmount)||0),contributions:clone(f.contributions||[]),completedAt:f.completedAt||'',main:false,goalData:gd});
@@ -6583,7 +6624,7 @@ function openBackupDialog(){
   $('closeModalBtn').onclick=closeModal;
   $('bkCreate').onclick=()=>{try{const savedAt=new Date().toISOString(),payload=JSON.stringify({savedAt,state});localStorage.setItem(MANUAL_BACKUP_KEY,payload);openLifeDB().then(db=>{if(!db)return;try{db.transaction('state','readwrite').objectStore('state').put({id:'manual-backup',savedAt,payload:JSON.stringify(state)})}catch(e){}});closeModal();renderProfile();toast('Резервная копия создана',fmtDateTime(new Date(savedAt)))}catch(e){toast('Не удалось создать копию','Недостаточно памяти на устройстве.')}};
   $('bkDownload').onclick=exportJSON;
-  if($('bkRestore'))$('bkRestore').onclick=()=>{const x=manualBackupInfo();if(!x)return;if(!confirm('Заменить текущие данные копией от '+fmtDateTime(new Date(x.savedAt))+'? Текущая версия останется в резервном слоте автосохранения.'))return;applyRestoredState(x.state);closeModal();toast('Данные восстановлены из копии')};
+  if($('bkRestore'))$('bkRestore').onclick=async()=>{const x=manualBackupInfo();if(!x)return;if(!await appConfirm('Заменить текущие данные копией от '+fmtDateTime(new Date(x.savedAt))+'? Текущая версия останется в резервном слоте автосохранения.',{title:'Заменить данные копией?',ok:'Заменить',danger:true}))return;applyRestoredState(x.state);closeModal();toast('Данные восстановлены из копии')};
 }
 function applyRestoredState(parsed){const current=JSON.stringify(state);try{localStorage.setItem(BACKUP2_KEY,current);localStorage.setItem(BACKUP_KEY,current)}catch(e){}state=normalize(clone(parsed));state._cloudBaseUpdatedAt='';_persistFingerprint='';saveState();renderAll();scheduleNative();refreshCloudUI()}
 
@@ -6645,7 +6686,7 @@ function bindV57(){
   $('setQuietHours').onchange=e=>{state.settings.quietHours=e.target.checked;saveState();syncLoudReminders();toast(e.target.checked?'Тихие часы включены':'Тихие часы выключены',e.target.checked?'С 19:00 до 06:30 без звука.':'Напоминания приходят в любое время.')};   $('setNotifyPermission').onclick=requestNotifications;$('setTestSound').onclick=()=>notify(APP_NAME,'Так звучат напоминания. Хорошего дня!','tasks');$('setAdvancedRow').onclick=openSettings;$('setWeekRow').onclick=openWeekSchedule;
   $('pfSettingsBtn').onclick=()=>showView('viewSettings');$('pfEditBtn').onclick=openProfileEdit;$('pfExport').onclick=exportJSON;$('pfBackup').onclick=openBackupDialog;$('pfImport').onchange=importJSON;
   $('pfPrivacy').onclick=openPrivacy;$('pfDeleteAccount').onclick=openDeleteAccount;
-  $('pfLogout').onclick=()=>{if(confirm('Выйти из '+APP_NAME+'? Все данные сохранены в облаке и вернутся после входа — на этом телефоне они будут удалены.'))cloudLogout()};
+  $('pfLogout').onclick=async()=>{if(await appConfirm('Выйти из '+APP_NAME+'? Все данные сохранены в облаке и вернутся после входа — на этом телефоне они будут удалены.',{title:'Выйти из аккаунта?',ok:'Выйти',danger:true}))cloudLogout()};
   $$('[data-layout-mode]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>setText('setModeVal',layoutChoice()==='auto'?'Авто':document.body.dataset.layout==='desktop'?'ПК':'Мобильный'),0)));
   // Android «Назад» walks this history: first closes an open sheet, then returns to the previous screen.
   window.addEventListener('popstate',e=>{if(skipPops>0){skipPops--;if(!skipPops)pendingPushes.splice(0).forEach(st=>{try{history.pushState(st,'')}catch(err){}});return}if($('modalBack').classList.contains('open')){closeModal(true);return}navDepth=Math.max(0,navDepth-1);showView(e.state?.lcView||'viewToday',{push:false})});
