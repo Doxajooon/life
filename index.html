@@ -1015,6 +1015,33 @@ html body #prayerBox{padding:12px!important}
 html .jl-sky::before{width:130px;height:130px;margin:-65px 0 0 -65px;background:radial-gradient(circle,rgba(255,246,222,.85) 0%,rgba(255,228,164,.7) 12%,rgba(255,206,120,.42) 24%,rgba(255,190,110,.14) 44%,transparent 64%)}
 /* window buttons never stick to the field or the button above them */
 html .modal .stack>.btn:not(:first-child){margin-top:10px}
+/* 75.19: compact «Ритм дня» (smaller stage rows, notes only on the current stage, one-line «Главное» label) */
+html body .jl-rhythm .v-sub{font-size:.72rem;line-height:1.3;margin-top:2px}
+html body .jl-rhythm .jl-rsteps{gap:4px!important;margin-top:8px!important}
+html body .jl-rhythm .jl-rstep{grid-template-columns:34px minmax(0,1fr)!important;gap:8px!important;padding:6px 8px 6px 2px!important}
+html body .jl-rhythm .jl-rstep-dot{width:32px;height:32px;font-size:.95rem}
+html body .jl-rhythm .jl-rstep::before,html body .jl-rhythm .jl-rstep::after{left:19px!important;top:40px!important;height:calc(100% - 28px)!important}
+html body .jl-rhythm .jl-rstep-top b{font-size:.92rem}
+html body .jl-rhythm .jl-rstep-meta{margin-top:2px;font-size:.74rem!important}
+html body .jl-rhythm .jl-rstep:not(.current) .jl-rstep-note{display:none}
+html body .jl-rhythm .jl-rstep-note{font-size:.72rem!important;margin-top:2px!important}
+html body .jl-rhythm .jl-rstep-main{margin-top:4px!important;padding:5px 8px!important;font-size:.78rem;line-height:1.3;gap:6px}
+html body .jl-rhythm .jl-rstep-main small{display:inline;margin:0 4px 0 0;font-size:.7rem}
+html body .jl-rhythm .jl-rstep-acts{margin-top:4px!important}
+html body .jl-rhythm .jl-rstep-acts .jl-pill{min-height:34px}
+html body .jl-rhythm .jl-rstep>.check{top:8px!important;right:8px!important}
+html body .jl-rhythm .jl-free{margin-top:10px;padding:10px;gap:6px}
+html body .jl-rhythm .jl-free-head{gap:8px}
+html body .jl-rhythm .jl-free-head b{font-size:.9rem}
+html body .jl-rhythm .jl-free-head small{font-size:.72rem;line-height:1.3}
+html body .jl-rhythm .jl-free-note{padding:6px 10px!important;gap:8px;font-size:.8rem}
+html body .jl-rhythm .jl-free-item{padding:6px 10px;gap:8px}
+html body .jl-rhythm .jl-free-item b{font-size:.86rem}
+html body .jl-rhythm .jl-free-item small{font-size:.72rem;line-height:1.3;margin-top:2px}
+html body .jl-rhythm .jl-free-k{margin-bottom:2px}
+html body .jl-rhythm .jl-free-do{color:#1c1300!important}
+.jl-sndbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.jl-sndbtns .jl-pill{min-height:40px}
 /* 75.18: in-app confirmation window */
 .app-dlg-back{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,14,.62);opacity:0;transition:opacity .16s ease}
 .app-dlg-back.open{opacity:1}
@@ -2654,11 +2681,13 @@ html[data-theme="light"] #viewToday>.card.jl-week,html[data-theme="light"] #view
     <label class="v-row"><span class="v-row-ico" style="--c:var(--cyan)"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"></use></svg></span><span class="v-row-main"><b>Задачи и этапы дня</b><small>Напоминания по времени</small></span><span class="v-switch"><input type="checkbox" id="setNotifyTasks"><i></i></span></label>
     <label class="v-row"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="v-row-main"><b>Финансы</b><small>Записи о доходах, расходах и переводах</small></span><span class="v-switch"><input type="checkbox" id="setNotifyFinance"><i></i></span></label>
     <label class="v-row"><span class="v-row-ico" style="--c:var(--purple)"><svg class="ui-icon" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="v-row-main"><b>Цели</b><small>Пополнения и достижение целей</small></span><span class="v-switch"><input type="checkbox" id="setNotifyGoals"><i></i></span></label>
-    <label class="v-row"><span class="v-row-ico" style="--c:var(--purple)"><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"></use></svg></span><span class="v-row-main"><b>Каждый час · звук природы</b><small>Совет, чем заняться для успеха, и пауза в работе</small></span><span class="v-switch"><input type="checkbox" id="setEvery2h"><i></i></span></label>
+    <label class="v-row"><span class="v-row-ico" style="--c:var(--purple)"><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"></use></svg></span><span class="v-row-main"><b id="setEveryLabel">Каждый час · звук природы</b><small>Совет, чем заняться для успеха, и пауза в работе</small></span><span class="v-switch"><input type="checkbox" id="setEvery2h"><i></i></span></label>
+    <label class="v-row"><span class="v-row-ico" style="--c:var(--purple)"><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"></use></svg></span><span class="v-row-main"><b>Как часто напоминать</b><small>Интервал напоминаний в течение этапа</small></span><select id="setRemindEvery" aria-label="Как часто напоминать"><option value="1">Каждый час</option><option value="2">Каждые 2 часа</option></select></label>
     <label class="v-row"><span class="v-row-ico" style="--c:var(--orange)"><svg class="ui-icon" aria-hidden="true"><use href="#i-volume"></use></svg></span><span class="v-row-main"><b>Звук</b><small>Короткий сигнал при уведомлении</small></span><span class="v-switch"><input type="checkbox" id="setNotifySound"><i></i></span></label>
     <label class="v-row" id="loudRow"><span class="v-row-ico" style="--c:var(--red)"><svg class="ui-icon" aria-hidden="true"><use href="#i-volume"></use></svg></span><span class="v-row-main"><b>Громкие напоминания (как будильник)</b><small>Задачи и этапы звучат громкостью будильника — слышно даже при тихом звонке</small></span><span class="v-switch"><input type="checkbox" id="setLoudReminders"><i></i></span></label>
     <label class="v-row" id="quietRow"><span class="v-row-ico" style="--c:var(--muted)"><svg class="ui-icon" aria-hidden="true"><use href="#i-bell"></use></svg></span><span class="v-row-main"><b>Тихие часы (19:00–06:30)</b><small>Выключено: напоминания приходят всегда. Включено: ночью без звука и уведомлений</small></span><span class="v-switch"><input type="checkbox" id="setQuietHours"><i></i></span></label>
     <button class="v-row" type="button" id="setTestSound"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-bell"></use></svg></span><span class="v-row-main"><b>Проверить звук</b><small>Так звучат напоминания</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
+    <div class="v-row jl-sndtests"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-volume"></use></svg></span><span class="v-row-main"><b>Звуки по отдельности</b><small>Нажми, и прозвучит именно этот звук</small><span class="jl-sndbtns"><button type="button" class="jl-pill" data-sndtest="stage">⏰ Этап дня</button><button type="button" class="jl-pill" id="sndHourly" data-sndtest="hourly">🌿 Каждый час</button><button type="button" class="jl-pill" data-sndtest="prayer">🕌 Намаз</button></span></span></div>
     <button class="v-row" type="button" id="setNotifyPermission"><span class="v-row-ico" style="--c:var(--muted)"><svg class="ui-icon" aria-hidden="true"><use href="#i-shield"></use></svg></span><span class="v-row-main"><b>Разрешить системные уведомления</b><small>Запросить доступ у устройства</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
   </div>
   <div class="v-group-title">Ещё</div>
@@ -3391,6 +3420,19 @@ function fabDodge(){_fabDodgeRaf=0;const f=$('quickAddBtn');if(!f)return;const r
   f.classList.toggle('jl-fab-dodge',hit)}
 function fabDodgeSoon(){if(!_fabDodgeRaf)_fabDodgeRaf=requestAnimationFrame(fabDodge)}
 addEventListener('scroll',fabDodgeSoon,{passive:true});addEventListener('resize',fabDodgeSoon);document.addEventListener('click',()=>setTimeout(fabDodgeSoon,90),true);setInterval(fabDodgeSoon,1500);
+/* 75.19: check each reminder sound by itself. On Android it rings through the real notification channel (a one-off alarm in 2.5 s: its id picks the sound: «every1h_» nature, «pray_» prayer, otherwise the dawn chime); elsewhere it plays at once. */
+function testReminderSound(which){
+  const names={stage:'Этап дня: мягкий звук рассвета',hourly:'Напоминание в течение этапа: звук природы',prayer:'Намаз: тихий колокол'};
+  const kind=which==='prayer'?'prayer':which==='hourly'?'nature':undefined,br=window.AndroidBridge;
+  if(!names[which])return;
+  if(state.settings?.notifications===false){toast('Уведомления выключены','Включи их в настройках, чтобы услышать звук.');return}
+  if(typeof br?.scheduleOnce==='function'){
+    const id=(which==='prayer'?'pray_t_':which==='hourly'?'every1h_t':'jltest_')+Date.now();
+    try{br.scheduleOnce(id,Date.now()+2500,'🔔 '+APP_NAME,'Проверка: '+names[which]);toast('Через 2 секунды прозвучит',names[which]);return}catch(e){}
+  }
+  try{audioCtx();loadGlass();loadNature();loadPrayer()}catch(e){}
+  setTimeout(()=>playNotificationSound(true,kind),kind?250:0);toast('Звучит',names[which]);
+}
 function syncWarnSince(now=Date.now()){
   if(!cloudAuth()||('onLine' in navigator&&navigator.onLine===false))return 0;
   let ok=lsNum(CLOUD_OK_KEY);if(!ok){lsSet(CLOUD_OK_KEY,now);ok=now} // the first start of 74.5 counts from now
@@ -3988,6 +4030,7 @@ function prayerTimes(date=new Date(),city=prayerCity(),asr=state?.settings?.pray
 function prayerPermText(){let p='';try{if(!window.AndroidBridge?.notify&&!window.chrome?.webview&&'Notification'in window){const s=Notification.permission;p=s==='granted'?'':s==='denied'?'Уведомления запрещены в браузере — разреши их в настройках сайта (значок замка в адресной строке).':'Нажми «Проверить звук» — браузер спросит разрешение на уведомления.'}}catch(e){}return (state.settings?.sound===false?'Звук выключен в настройках. ':'')+(state.settings?.notifications===false?'Уведомления выключены в настройках. ':'')+p}
 document.addEventListener('click',e=>{const b=e.target.closest?.('#prayerTest');if(!b)return;
   try{audioCtx();loadGlass();loadPrayer();if(!window.AndroidBridge?.notify&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission().then(()=>renderPrayer()).catch(()=>{})}catch(_){}
+  if(typeof window.AndroidBridge?.scheduleOnce==='function'){testReminderSound('prayer');renderPrayer();return}
   playNotificationSound(true,'prayer');notify('🕌 Проверка напоминания','Так прозвучит время намаза','tasks',{prayer:true});renderPrayer()});
 function renderPrayer(){
   const box=$('prayerBox');if(!box)return;const on=prayerOn();if(box.hidden===on)box.hidden=!on;if(!on)return;
@@ -4689,15 +4732,21 @@ function renderGoalAI(){
   if(!String(g.title||'').trim()){textOf(stateEl).v='Сначала задай цель.';textOf(summary).v='';painter(list).html='';return}
   if(!plan){textOf(stateEl).v='AI-план ещё не сформирован — он построится сам, когда ты в сети.';textOf(summary).v='AI покажет: что уже достигнуто, что уже есть и что конкретно делать дальше.';painter(list).html='';return}
   if(plan.goalKey!==key){textOf(stateEl).v='Цель изменена — нужен новый AI-план.';textOf(summary).v='Сохрани новую формулировку цели и обнови AI.';painter(list).html='';return}
-  textOf(stateEl).v=plan.at?'Обновлено '+fmtDateTime(new Date(plan.at)):'AI-план готов';textOf(summary).v=plan.summary||'';
-  painter(list).html=(Array.isArray(plan.actions)?plan.actions:[]).map((x,i)=>'<div class="goal-ai-item"><div><span class="goal-ai-badge">'+esc(x.priority||('P'+(i+1)))+'</span> '+esc(x.action||'Действие')+'</div><div>'+esc(x.deadline||'Срок не указан')+' · '+esc(x.result||'Измеримый результат не указан')+'</div></div>').join('')||'<div class="empty">AI не вернул структурированный план. Нажми «Обновить AI».</div>';
+  textOf(stateEl).v=plan.at?'Обновлено '+fmtDateTime(new Date(plan.at)):'AI-план готов';const _re=plan.raw?parseGoalAI(plan.raw):null,_sum=_re?_re.summary:plan.summary,_acts=_re?_re.actions:plan.actions;textOf(summary).v=_sum||'';
+  painter(list).html=(Array.isArray(_acts)?_acts:[]).map((x,i)=>'<div class="goal-ai-item"><div><span class="goal-ai-badge">'+esc(x.priority||('P'+(i+1)))+'</span> '+esc(x.action||'Действие')+'</div><div>'+esc(x.deadline||'Срок не указан')+' · '+esc(x.result||'Измеримый результат не указан')+'</div></div>').join('')||(_sum?'<div class="empty">В ответе нет списка шагов. Нажми «Обновить AI», чтобы получить конкретные действия.</div>':'<div class="empty">AI не вернул структурированный план. Нажми «Обновить AI».</div>');
 }
+function aiClean(t){return String(t||'').replace(/\*\*|__|`/g,'').replace(/^[ \t]*#{1,4}[ \t]*/gm,'').replace(/^[ \t]*[-*•][ \t]+/gm,'• ').replace(/[ \t]+$/gm,'')}
 function parseGoalAI(text){
-  const raw=String(text||'').trim(),actions=[],lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean);
-  for(const line of lines){const m=line.match(/\b(P[123])\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)(?:\|\s*(.*))?/i);if(m)actions.push({priority:m[1].toUpperCase(),action:m[2].trim(),deadline:m[3].trim(),result:m[4].trim(),basis:(m[5]||'').trim()})}
-  const summary=raw.split(/\n/).filter(x=>/ТЕКУЩЕЕ СОСТОЯНИЕ|ГЛАВНАЯ ПРОБЛЕМА|ЧТО УЖЕ ДОСТИГНУТО|ЧТО УЖЕ ЕСТЬ|ГЛАВНЫЙ ФОКУС/i.test(x)).slice(0,6).join('\n');
-  return {summary:summary||raw.slice(0,1200),actions:actions.slice(0,5),raw};
+  // 75.19: the whole answer is kept (not only the heading lines); «**» markdown is removed; an action line may be «P1 | …», «P1: …» or «**P1** — …»
+  const raw=String(text||'').trim(),clean=aiClean(raw),actions=[],rest=[];
+  for(const line of clean.split(/\n+/).map(x=>x.trim()).filter(Boolean)){
+    const m=line.match(/^[•\s]*(?:\d+[.)]\s*)?(P[123])\b\s*[|:.)\-–—]?\s*(.+)$/i);
+    if(m&&m[2]){const p=m[2].split('|').map(x=>x.trim());actions.push({priority:m[1].toUpperCase(),action:p[0]||'Действие',deadline:p[1]||'',result:p[2]||'',basis:p[3]||''});continue}
+    rest.push(line);
+  }
+  return {summary:rest.join('\n').slice(0,1500)||clean.slice(0,1200),actions:actions.slice(0,5),raw};
 }
+
 async function requestGoalAI(force=false,manual=false){
   if(goalAiBusy||state.ai?.enabled===false||!cloudAuth()?.access_token)return;
   const key=goalAIKey();if(!force&&state.goal.aiPlan?.goalKey===key)return;
@@ -5866,8 +5915,11 @@ function goalFocusLine(){
   const main=nextMs?.title||state.goal?.next||open[0]?.title||'';
   return {title:(state.goal?.title||g?.title||'Главная цель'),pct:p?.pct??0,parts,main,open:open.length};
 }
+function remindEveryH(){return Number(state.settings?.remindEvery)===2?2:1}
+function everyWord(){return remindEveryH()===1?'Каждый час':'Каждые 2 часа'}
 function twoHourSlots(){
   if(state.settings?.every2h===false||state.settings?.notifications===false)return [];
+  const every=remindEveryH();
   const steps=daySteps();if(!steps.length)return [];
   const edges=steps.flatMap(st=>[timeToMin(st.time),timeToMin(st.end)]);
   const f=goalFocusLine(),out=[],seen=new Set(),facts=goalFacts(),d=dayIndex();
@@ -5881,10 +5933,10 @@ function twoHourSlots(){
       title:work?'💼 Час работы — короткая пауза':`🌿 ${fmtMin(mm)} · главное: ${f.main?String(f.main).slice(0,48):'шаг к цели'}`,
       body:work?`Вода, 5 минут без экрана, потом снова главное: ${stageMainOf(st)}`+(left?` · до конца работы ${durText(left)}`:''):focus+` · ${fact}`+(left?` · свободно ещё ${durText(left)}`:'')});
   };
-  // every 2 hours inside each stage, counted from the stage's start; the morning counts from waking up
+  // 75.19: every hour by default (74.7), or every 2 hours (setting «Как часто напоминать») inside each stage, counted from the stage's start; the morning counts from waking up
   const wake=timeToMin(state.settings?.wakeTime||'06:30');
-  if(Number.isFinite(wake)&&wake<timeToMin(steps[0].time))for(let mm=wake+60;mm<timeToMin(steps[0].time);mm+=60)add(mm,false);
-  for(const st of steps){const a=timeToMin(st.time),b=timeToMin(st.end),work=isWorkStage(st);if(/итог/i.test(st.title||''))continue;for(let mm=a+60;mm<b-10;mm+=60)add(mm,work,st)}
+  if(Number.isFinite(wake)&&wake<timeToMin(steps[0].time))for(let mm=wake+60;mm<timeToMin(steps[0].time);mm+=60)if(((mm-wake)/60)%every===0)add(mm,false);
+  for(const st of steps){const a=timeToMin(st.time),b=timeToMin(st.end),work=isWorkStage(st);if(/итог/i.test(st.title||''))continue;for(let mm=a+60;mm<b-10;mm+=60){if(((mm-a)/60)%every===0)add(mm,work,st)}}
   return out.sort((x,y)=>x.min-y.min);
 }
 /* ===== V72: the rhythm of the day leads — one clear action per stage, tied to the goal =====
@@ -6577,6 +6629,7 @@ function markAllNoticesRead(){(state.notificationsLog||[]).forEach(n=>n.read=tru
 
 /* ---- Settings / display / profile ---- */
 function renderSettingsView(){renderSyncWarn();
+  try{setText('setEveryLabel',everyWord()+' · звук природы');const _sel=$('setRemindEvery');if(_sel&&_sel.value!==String(remindEveryH()))_sel.value=String(remindEveryH());setText('sndHourly','🌿 '+(remindEveryH()===1?'Каждый час':'Каждые 2 ч'))}catch(e){}
   textOf($('setWeekSub')).v=weekSummary();
   if(!$('viewSettings'))return;const a=cloudAuth();
   setText('setProfileSub',[state.profile.name,a?.user?.email].filter(Boolean).join(' · ')||'Имя не указано');
@@ -6701,7 +6754,9 @@ function bind(){
   $('saveReportBtn').onclick=closeDay;$('quickCloseBtn').onclick=quickCloseDay;
   $$('[data-qblock]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';$$('[data-qblock]').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&on)));$('rBlock').value=on?b.dataset.qblock:'';$('rBlock').dispatchEvent(new Event('input'));haptic(8)});
   $('mcRangeBtn')&&($('mcRangeBtn').onclick=()=>{mcRangeMode=!mcRangeMode;$('mcRangeBtn').classList.toggle('active',mcRangeMode);if(mcRangeMode)toast('Выбери первый день периода','потом последний');});
-  $$('[data-mc-quick]').forEach(b=>b.onclick=()=>{const d=new Date(),q=b.dataset.mcQuick;let from,to;if(q==='week'){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));from=keyDay(x);to=keyDay(d)}else if(q==='month'){from=keyDay(new Date(d.getFullYear(),d.getMonth(),1));to=keyDay(d)}else{from=keyDay(new Date(d.getFullYear(),d.getMonth()-1,1));to=keyDay(new Date(d.getFullYear(),d.getMonth(),0))}const f=new Date(from+'T12:00:00');mcYear=f.getFullYear();mcMonth=f.getMonth();mcRangeMode=false;mcSetRange(from,to)});$('setEvery2h')?.addEventListener('change',e=>{state.settings.every2h=e.target.checked;saveState();scheduleNative2h();renderFreePlan();toast(e.target.checked?'Напоминания каждые 2 часа включены':'Напоминания каждые 2 часа выключены')});$('addHabitBtn').onclick=()=>openHabitEditor();$('setBackupRow').onclick=openBackups;$('wkRun').onclick=runWeekReview;
+  $$('[data-mc-quick]').forEach(b=>b.onclick=()=>{const d=new Date(),q=b.dataset.mcQuick;let from,to;if(q==='week'){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));from=keyDay(x);to=keyDay(d)}else if(q==='month'){from=keyDay(new Date(d.getFullYear(),d.getMonth(),1));to=keyDay(d)}else{from=keyDay(new Date(d.getFullYear(),d.getMonth()-1,1));to=keyDay(new Date(d.getFullYear(),d.getMonth(),0))}const f=new Date(from+'T12:00:00');mcYear=f.getFullYear();mcMonth=f.getMonth();mcRangeMode=false;mcSetRange(from,to)});$('setEvery2h')?.addEventListener('change',e=>{state.settings.every2h=e.target.checked;saveState();scheduleNative2h();renderFreePlan();toast(e.target.checked?'Напоминания включены: '+everyWord().toLowerCase():'Напоминания выключены')});
+  $('setRemindEvery')?.addEventListener('change',e=>{state.settings.remindEvery=e.target.value==='1'?1:2;saveState();scheduleNative2h();renderFreePlan();renderSettingsView();toast('Напоминания: '+everyWord().toLowerCase(),'Звук природы звучит '+(remindEveryH()===1?'раз в час':'раз в 2 часа')+' внутри каждого этапа.')});
+  $$('[data-sndtest]').forEach(b=>b.onclick=()=>testReminderSound(b.dataset.sndtest));$('addHabitBtn').onclick=()=>openHabitEditor();$('setBackupRow').onclick=openBackups;$('wkRun').onclick=runWeekReview;
   $('setBiometric')?.addEventListener('change',e=>{try{const ok=window.AndroidBridge.setBiometric(e.target.checked);if(e.target.checked&&!ok){e.target.checked=false;toast('Отпечаток недоступен','Добавь отпечаток в настройках телефона.')}else toast(e.target.checked?'Вход по отпечатку включён':'Вход по отпечатку выключен',e.target.checked?'При следующем открытии приложение спросит отпечаток.':'')}catch(err){e.target.checked=false}});
   $('historyBtn').onclick=openReportHistory;$('lifeAnalysisBtn').onclick=openLifeAnalysis;$('aiAnalysisBtn').onclick=openGeminiAnalysis;
   $('dayMode').onchange=()=>{const d=dailyState();d.mode=$('dayMode').value;state.dayMode=d.mode;saveState();renderToday()};
