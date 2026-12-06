@@ -2388,6 +2388,31 @@ html:root:root[data-theme="dark"] #viewToday>.card,html:root:root[data-theme="da
 html:root:root[data-theme] .jl-hero{background:linear-gradient(155deg,rgba(66,58,46,.86) 0%,rgba(42,43,48,.88) 55%,rgba(30,33,39,.9) 100%)!important}
 html:root:root[data-theme] .jl-now{background:rgba(20,23,28,.7)!important}
 html:root:root[data-theme="dark"] #motivationSource{color:#f6dca0!important}
+/* 75.32: «Деньги» и «Цель» — показатели и этапы горизонтальной лентой */
+html body .v-kpi4{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:8px!important;scroll-snap-type:x proximity;scrollbar-width:none;margin-left:-2px;padding:2px 2px 4px}
+html body .v-kpi4::-webkit-scrollbar,html body .milestones::-webkit-scrollbar{display:none}
+html body .v-kpi4>.v-kpi{flex:0 0 150px;scroll-snap-align:start}
+html body .milestones{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:8px!important;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 6px!important;margin-top:10px}
+html body .milestones>*{flex:0 0 190px;scroll-snap-align:start;margin:0!important}
+html body .milestones{align-items:flex-start}
+html body .milestones>.jl-step{flex:0 0 150px!important;padding:10px!important;min-height:0!important}
+html body .milestones>.jl-step.current{flex:0 0 270px!important}
+html body .milestones>.jl-step .jl-ms-auto{display:none!important}
+/* остатки синего → графит */
+html:root:root[data-theme="dark"] .jl-goalhero{background:linear-gradient(155deg,rgba(66,58,46,.88) 0%,rgba(40,42,48,.9) 55%,rgba(30,33,39,.92) 100%)!important;border-color:rgba(255,222,160,.2)!important}
+html:root:root[data-theme="dark"] .jl-goalhero .t-saved,html:root:root[data-theme="dark"] .jl-goalhero .t-left,html:root:root[data-theme="dark"] .jl-goalhero .t-pass,html:root:root[data-theme="dark"] .jl-goalhero-next{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.1)!important}
+html:root:root[data-theme="dark"] #goalAiBtn,html:root:root[data-theme="dark"] #prayerTest{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important;color:var(--text)!important}
+html:root:root[data-theme="dark"] .v-group-title{background:rgba(24,28,34,.92)!important;color:#e9edf2!important}
+/* 75.33: блок «Сейчас» — плотнее, без вложенной рамки */
+html body .jl-hero{padding:12px 14px 14px!important}
+html body .jl-hero-top{margin-bottom:6px!important}
+html:root:root[data-theme] .jl-hero .jl-now{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important}
+html body .jl-hero .jl-now-head{margin:0!important}
+html body .jl-hero .jl-now-foot{font-size:.76rem!important;line-height:1.25!important;gap:10px!important;margin:0!important}
+html body .jl-hero .jl-nf{padding:8px 10px!important;gap:8px!important;margin:0!important;align-items:center}
+html body .jl-hero .jl-nf-txt b{font-size:.86rem!important;line-height:1.25!important}
+html body .jl-hero .jl-nf-txt small{font-size:.72rem!important;line-height:1.25!important}
+html body .jl-hero .jl-nf-btn{padding:6px 10px!important;min-height:34px!important;font-size:.78rem!important}
 </style>
 
 
@@ -6950,10 +6975,13 @@ window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloud
 /* 75.31: тяжёлые разделы «Сегодня» сворачиваются в одну строку; состояние хранится на устройстве */
 (function(){
   const K='LIFE_UI_FOLDS',auto=!!navigator.webdriver;            // в автотестах всё раскрыто
-  const DEF={rhythm:1,money:1,pulse:1,week:1,report:1};
+  const DEF={rhythm:1,money:1,pulse:1,week:1,report:1,goalmoney:1,goalchart:1,goalai:1,goalach:1,mbudget:1,mchart:1,mdonut:1,mdebtblock:1,mdebtcard:1,mrecent:1};
   let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
-  const money=document.querySelector('.jl-money-today');
-  const cards={rhythm:document.querySelector('.jl-rhythm'),money:money&&money.closest('.card'),pulse:document.querySelector('.v-pulse'),week:document.getElementById('weekCard'),report:document.querySelector('.jl-report')};
+  const q=(sel,up)=>{const el=document.querySelector(sel);return el?(up?el.closest(up):el):null};
+  const cards={rhythm:q('.jl-rhythm'),money:q('.jl-money-today','.card'),pulse:q('.v-pulse'),week:q('#weekCard'),report:q('.jl-report'),
+    goalmoney:q('#goalMoneyBody','.card'),goalchart:q('#goalChartCard'),goalai:q('#goalAiCard'),goalach:q('#achievements','.card'),
+    mbudget:q('#budgetList','.card'),mchart:q('#mvChart','.card'),mdonut:q('.donut-layout','.card'),mdebtblock:q('.jl-debt-block'),mdebtcard:q('#debtSummary','.card'),mrecent:q('#mvRecent','.card')};
+  document.querySelectorAll('.v-kpi4,.milestones,.jl-rsteps,.jl-free').forEach(el=>{if(!el.hasAttribute('tabindex'))el.tabIndex=0});   // ленты листаются и с клавиатуры
   Object.keys(cards).forEach(id=>{const card=cards[id];if(!card)return;const head=card.firstElementChild;if(!head)return;
     const btn=document.createElement('button');btn.type='button';btn.className='jl-fold-btn';card.appendChild(btn);
     card.classList.add('jl-foldable');head.classList.add('jl-fold-head');
