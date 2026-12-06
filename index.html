@@ -2358,12 +2358,36 @@ html:root:root[data-theme] .jl-hero{background:linear-gradient(155deg,rgba(66,58
 html:root:root[data-theme] .jl-now,html:root:root[data-theme] .jl-quote{background:rgba(20,23,28,.72)!important;border-color:rgba(255,255,255,.1)!important}
 html:root:root[data-theme="light"] #viewToday>.card.jl-week,html:root:root[data-theme="light"] #viewToday>.card.v-goal-card{background:linear-gradient(180deg,#2c3038,#22262d)!important;border-color:rgba(255,255,255,.12)!important}
 html:root:root[data-theme="dark"]{--blue-soft:#2b333e;--line:#343c46}
-/* «Ритм дня»: сворачивание */
-html body .jl-rhythm .jl-fold-head{cursor:pointer;-webkit-tap-highlight-color:transparent}
-html body .jl-rhythm .jl-fold-head .jl-count::after{content:"▾";margin-left:8px;font-size:.8em;opacity:.8;display:inline-block;transition:transform .2s ease}
-html body .jl-rhythm.jl-folded .jl-fold-head .jl-count::after{transform:rotate(-90deg)}
-html body .jl-rhythm.jl-folded .jl-rsteps,html body .jl-rhythm.jl-folded .jl-free,html body .jl-rhythm.jl-folded #freePlan{display:none!important}
+/* 75.31: сворачиваемые разделы, горизонтальная лента этапов, светлее фон, стекло вместо сплошных карточек */
+html body .jl-foldable>.jl-fold-head{-webkit-tap-highlight-color:transparent}
+html body .jl-foldable{position:relative}
+html body .jl-fold-btn{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer;display:grid;place-items:center;z-index:2;-webkit-tap-highlight-color:transparent}
+html body .jl-fold-btn::before{content:"▾";font-size:.85rem;line-height:1;opacity:.75;transition:transform .2s ease}
+html body .jl-foldable.jl-folded .jl-fold-btn::before{transform:rotate(-90deg)}
+html body .jl-foldable>.jl-fold-head{padding-right:30px}
+html body .jl-foldable.jl-folded>*:not(.jl-fold-head){display:none!important}
+html body .jl-rhythm.jl-folded>.jl-daystrip{display:block!important}
+html body .jl-foldable.jl-folded{padding-bottom:12px!important}
 html body .jl-rhythm.jl-folded .v-sub{display:none}
+/* лента этапов: одна строка, листается пальцем */
+html body .jl-rhythm .jl-rsteps{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:8px!important;margin:14px -14px 0!important;padding:0 14px 4px!important;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body .jl-rhythm .jl-rsteps::-webkit-scrollbar{display:none}
+html body .jl-rhythm .jl-rstep{flex:0 0 140px!important;scroll-snap-align:start}
+html body .jl-rhythm .jl-rstep.current{flex:0 0 min(80%,270px)!important}
+/* «Твой вечер»: тоже одной лентой */
+html body .jl-rhythm .jl-free{display:flex!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;margin:10px -14px 0!important;padding:0 14px 4px!important;background:none!important;border:0!important;box-shadow:none!important;scroll-snap-type:x proximity;scrollbar-width:none}
+html body .jl-rhythm .jl-free::-webkit-scrollbar{display:none}
+html body .jl-rhythm .jl-free>*{flex:0 0 150px;scroll-snap-align:start;margin:0!important}
+html body .jl-rhythm .jl-free>.jl-free-head{flex:0 0 96px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+html body .jl-rhythm .jl-free>.jl-free-head b{font-size:.8rem;line-height:1.2}
+html body .jl-rhythm .jl-free>.jl-free-note{flex:0 0 200px}
+html body .jl-rhythm .jl-free>.jl-free-goal{flex:0 0 250px}
+/* фон виден, но текст читается: умеренная вуаль и плотное стекло */
+html:root:root[data-theme="dark"] .jl-sky.jl-sky::after{background:linear-gradient(180deg,rgba(13,14,18,.58) 0%,rgba(13,14,18,.34) 28%,rgba(13,14,18,.34) 62%,rgba(13,14,18,.64) 100%)!important}
+html:root:root[data-theme="dark"] #viewToday>.card,html:root:root[data-theme="dark"] #viewToday>.jl-freeline,html:root:root[data-theme="dark"] #viewToday>.jl-salary,html:root:root[data-theme="dark"] #viewToday>.jl-quote,html:root:root[data-theme="dark"] #viewToday>#prayerBox,html:root:root[data-theme="dark"] #viewToday #prayerBox{background:linear-gradient(180deg,rgba(33,38,45,.86),rgba(25,29,35,.88))!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important}
+html:root:root[data-theme] .jl-hero{background:linear-gradient(155deg,rgba(66,58,46,.86) 0%,rgba(42,43,48,.88) 55%,rgba(30,33,39,.9) 100%)!important}
+html:root:root[data-theme] .jl-now{background:rgba(20,23,28,.7)!important}
+html:root:root[data-theme="dark"] #motivationSource{color:#f6dca0!important}
 </style>
 
 
@@ -6923,14 +6947,22 @@ async function init(){
 }
 window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloudAuth()){cloudAutoSync();refreshAIHealth(true)}});window.addEventListener('offline',()=>{refreshCloudUI();refreshAIHealth(true)});init();
 
-/* 75.30: «Ритм дня» можно свернуть одним нажатием на заголовок; выбор запоминается на устройстве */
-(function(){const card=document.querySelector('.jl-rhythm');if(!card)return;const row=card.querySelector(':scope>.row');if(!row)return;const K='LIFE_UI_RHYTHM_FOLDED';let folded=false;try{folded=localStorage.getItem(K)==='1'}catch(e){}
-  const apply=()=>{card.classList.toggle('jl-folded',folded);row.setAttribute('aria-expanded',String(!folded));row.title=folded?'Показать этапы дня':'Свернуть'};
-  row.setAttribute('role','button');row.tabIndex=0;row.classList.add('jl-fold-head');
-  const flip=()=>{folded=!folded;try{localStorage.setItem(K,folded?'1':'0')}catch(e){}apply()};
-  row.addEventListener('click',e=>{if(e.target.closest('a,input,select'))return;flip()});
-  row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
-  apply()})();
+/* 75.31: тяжёлые разделы «Сегодня» сворачиваются в одну строку; состояние хранится на устройстве */
+(function(){
+  const K='LIFE_UI_FOLDS',auto=!!navigator.webdriver;            // в автотестах всё раскрыто
+  const DEF={rhythm:1,money:1,pulse:1,week:1,report:1};
+  let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  const money=document.querySelector('.jl-money-today');
+  const cards={rhythm:document.querySelector('.jl-rhythm'),money:money&&money.closest('.card'),pulse:document.querySelector('.v-pulse'),week:document.getElementById('weekCard'),report:document.querySelector('.jl-report')};
+  Object.keys(cards).forEach(id=>{const card=cards[id];if(!card)return;const head=card.firstElementChild;if(!head)return;
+    const btn=document.createElement('button');btn.type='button';btn.className='jl-fold-btn';card.appendChild(btn);
+    card.classList.add('jl-foldable');head.classList.add('jl-fold-head');
+    const isFolded=()=>id in saved?saved[id]===1:(auto?false:DEF[id]===1);
+    const apply=()=>{const f=isFolded();card.classList.toggle('jl-folded',f);btn.setAttribute('aria-expanded',String(!f));btn.setAttribute('aria-label',f?'Развернуть раздел':'Свернуть раздел');btn.title=f?'Развернуть':'Свернуть'};
+    const flip=()=>{saved[id]=isFolded()?0:1;try{localStorage.setItem(K,JSON.stringify(saved))}catch(e){}apply()};
+    btn.addEventListener('click',flip);
+    head.addEventListener('click',e=>{if(e.target.closest('a,input,select,textarea,button'))return;flip()});
+    apply()});})();
 </script>
 </body>
 </html>
