@@ -2431,6 +2431,16 @@ html body .jl-habit-ideas::-webkit-scrollbar{display:none}
 html body .jl-habit-ideas>.jl-pill{flex:0 0 auto}
 /* список задач на сегодня и других длинных списков не прячется под кнопкой «+» */
 html body .shell{scroll-padding-bottom:120px}
+/* 75.36: значок времени суток у даты; свёрнутые разделы встают парами в два столбца */
+html body #todayTitle::after{content:var(--orb,"");margin-left:.35em;font-size:.85em}
+html body #viewToday.active{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
+html body #viewToday>*,html body #viewToday>#todayAfter>*{grid-column:1/-1}
+html body #viewToday .jl-foldable.jl-folded{grid-column:auto}
+html body .jl-foldable.jl-folded .v-sub{display:none!important}
+html body .jl-foldable.jl-folded>.jl-fold-head{min-height:34px}
+html body .jl-rhythm.jl-folded{grid-column:1/-1!important}
+html body #viewToday .jl-foldable.jl-folded:not(.jl-rhythm)>.jl-fold-head>*:not(:first-child){display:none!important}
+html body #viewToday .jl-foldable.jl-folded:not(.jl-rhythm)>.jl-fold-head{padding-right:34px;overflow:hidden}
 </style>
 
 
@@ -4424,7 +4434,7 @@ function moonVars(h,up,down,night){const len=24-(down-up),nh=h>=down?h-down:h+24
 function setSky(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,[up,down]=SUN_TIMES[d.getMonth()],r=document.documentElement,near=(x,c,w)=>Math.max(0,1-Math.abs(x-c)/w);
   const day=h>=up&&h<=down,k=Math.min(1,Math.max(0,(h-up)/(down-up))),v={dawn:near(h,up+.3,1.4),dusk:near(h,down-.2,1.4),night:h<up-.6||h>down+.9?1:h<up?(up-h)/.6:h>down?(h-down)/.9:0};
   const part=v.night>=.8?'night':v.dawn>.35?'dawn':v.dusk>.35?'evening':'day';
-  const css={'--dawn':v.dawn.toFixed(2),'--dusk':v.dusk.toFixed(2),'--night':Math.min(1,v.night).toFixed(2),'--sun':(day||h>up-.4&&h<down+.4)?'1':'0','--sun-x':(8+k*84).toFixed(1)+'%','--sun-y':(62-Math.sin(Math.PI*k)*50).toFixed(1)+'%',...moonVars(h,up,down,v.night)};
+  const css={'--dawn':v.dawn.toFixed(2),'--dusk':v.dusk.toFixed(2),'--night':Math.min(1,v.night).toFixed(2),'--sun':(day||h>up-.4&&h<down+.4)?'1':'0','--sun-x':(8+k*84).toFixed(1)+'%','--sun-y':(62-Math.sin(Math.PI*k)*50).toFixed(1)+'%',...moonVars(h,up,down,v.night),'--orb':'"'+({night:'🌙',dawn:'🌅',evening:'🌇',day:'☀️'}[part])+'"'};
   for(const n in css)if(r.style.getPropertyValue(n)!==css[n])r.style.setProperty(n,css[n]);if(r.dataset.daypart!==part)r.dataset.daypart=part}
 function runScheduler(){
   const day=keyDay();
