@@ -2961,6 +2961,44 @@ await test("74.9: у намаза свой звук — файл грузитс�
   assert.deepEqual(page.errors, []); await ctx.close();
 });
 
+await test("Первый кадр без мигания: тема, шрифт и фон заданы до запуска скриптов, старого фона нет", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 844 }, javaScriptEnabled: false, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  await page.goto(APP, { waitUntil: "domcontentloaded" });
+  const r = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, sky: getComputedStyle(document.querySelector(".jl-sky")).backgroundImage, fs: getComputedStyle(document.documentElement).fontSize }));
+  assert.equal(r.theme, "dark", "dark theme is set in the markup, not by a script");
+  assert.ok(r.sky.includes("data:image/webp") && !/kaaba/i.test(r.sky), "the first frame already shows the soft sky scene, never the old photo");
+  assert.equal(r.fs, "17.6px", "the default text size is set in CSS, so it does not jump when scripts start");
+  await ctx.close();
+});
+
+await test("Сегодня глазами обычного пользователя: «Ритм дня» свёрнут, «Мои деньги» видны, раздел раскрывается и запоминается, без горизонтальной прокрутки", async () => {
+  const real = () => Object.defineProperty(navigator, "webdriver", { get: () => false });
+  const { ctx, page } = await device(makeCloud(), { clock: new Date("2026-10-15T19:05:00+05:00"), init: real });
+  const state0 = () => page.evaluate(() => ({
+    rhythm: document.querySelector(".jl-rhythm").classList.contains("jl-folded"),
+    money: document.querySelector(".card:has(.jl-money-today)").classList.contains("jl-folded"),
+    pulse: document.querySelector(".v-pulse").classList.contains("jl-folded"),
+    over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ribbons: [...document.querySelectorAll("#timeline, #freePlan, #milestones, .v-kpi4")].filter(e => getComputedStyle(e).overflowX !== "visible").length }));
+  await page.evaluate(() => { closeModal(); showView("viewToday"); });
+  let s = await state0();
+  assert.equal(s.rhythm, true, "the day rhythm starts folded for a real user");
+  assert.equal(s.money, false, "«Мои деньги» are visible, not folded");
+  assert.equal(s.pulse, true);
+  assert.ok(s.over <= 1, "no sideways scrolling: " + s.over);
+  assert.equal(s.ribbons, 0, "no swipe-ribbons that hide content");
+  await page.locator(".jl-rhythm .jl-fold-btn").scrollIntoViewIfNeeded();
+  await page.click(".jl-rhythm .jl-fold-btn");
+  assert.equal((await state0()).rhythm, false, "one tap unfolds the section");
+  await page.reload();
+  await page.waitForFunction(() => typeof appReadyForSync !== "undefined" && appReadyForSync === true, null, { timeout: 10000 });
+  await page.evaluate(() => { closeModal(); showView("viewToday"); });
+  assert.equal((await state0()).rhythm, false, "the choice is remembered after a restart");
+  assert.deepEqual(page.errors, []);
+  await ctx.close();
+});
+
 await browser.close(); server.close();
 console.log(`\n${results.length - failed}/${results.length} passed`);
 process.exit(failed ? 1 : 0);

@@ -306,6 +306,17 @@ assert.ok(fn.includes("DEADLINE_MS") && fn.includes("busyUntil") && fn.includes(
   assert.ok(h3.includes('id="notifClearAll"') && h3.includes("function clearAllNotices(){") && h3.includes("$('notifClearAll').onclick=clearAllNotices"), "notifications: the clear-all button is wired");
   assert.ok(act.includes("onShowFileChooser") && act.includes("REQ_FILE_CHOOSER") && act.includes("protected void onActivityResult"), "Android: the WebView opens the gallery for the goal photo and returns the result");
 }
+
+// 75.40: запуск без мигания и никаких лент, которые прячут содержимое
+{
+  const page = read("index.html");
+  assert.ok(page.includes('<html lang="ru" data-theme="dark">'), "the dark theme is in the markup, so the first frame is never the old blue one");
+  assert.ok(page.includes("LIFE_UI_THEME") && page.includes("LIFE_UI_FONT"), "theme and text size are applied before the first paint");
+  assert.ok(page.indexOf("try{setSky()}catch(e){}bind()") > 0, "the sky is computed before the first paint");
+  const css = page.slice(page.indexOf("<style>"), page.lastIndexOf("</style>"));
+  assert.ok(!/\.(jl-rsteps|jl-free|milestones|v-kpi4)[^{]*\{[^}]*overflow-x:\s*auto/.test(css), "no swipe-ribbons that hide content");
+  assert.ok(!/const DEF=\{[^}]*[{,]money:1/.test(page), "«Мои деньги» are not folded by default");
+}
 console.log("LIFE_V73_STATIC_QA_OK");
 
 // 74.9: the prayer time has its own calm sound on every platform (page, Windows host, Android channels)
