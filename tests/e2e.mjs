@@ -2999,6 +2999,23 @@ await test("Сегодня глазами обычного пользовате�
   await ctx.close();
 });
 
+await test("«Твой вечер» днём свёрнут в одну строку и раскрывается нажатием; вечером раскрыт сам", async () => {
+  const real = () => Object.defineProperty(navigator, "webdriver", { get: () => false });
+  const day = await device(makeCloud(), { clock: new Date("2026-10-15T10:40:00+05:00"), init: real });
+  await day.page.evaluate(() => { closeModal(); showView("viewToday"); });
+  const folded = () => day.page.evaluate(() => document.getElementById("freePlan").classList.contains("jl-free-folded"));
+  assert.equal(await folded(), true, "in the daytime the evening plan is one line");
+  await day.page.evaluate(() => document.querySelector("#freePlan .jl-free-head").click());
+  assert.equal(await folded(), false, "a tap unfolds it");
+  assert.equal(await day.page.evaluate(() => document.querySelector("#freePlan .jl-free-head").getAttribute("aria-expanded")), "true");
+  assert.deepEqual(day.page.errors, []);
+  await day.ctx.close();
+  const eve = await device(makeCloud(), { clock: new Date("2026-10-15T19:05:00+05:00"), init: real });
+  await eve.page.evaluate(() => { closeModal(); showView("viewToday"); });
+  assert.equal(await eve.page.evaluate(() => document.getElementById("freePlan").classList.contains("jl-free-folded")), false, "in the evening it is open by itself");
+  await eve.ctx.close();
+});
+
 await browser.close(); server.close();
 console.log(`\n${results.length - failed}/${results.length} passed`);
 process.exit(failed ? 1 : 0);
