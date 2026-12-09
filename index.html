@@ -2403,9 +2403,6 @@ html body .jl-rhythm .jl-count{flex:0 0 auto;margin-right:22px}
 html body .v-empty{padding:12px 14px!important;min-height:0!important;margin:0!important;font-size:.84rem;line-height:1.35;text-align:left;border-radius:14px}
 html body .v-sub+.v-empty,html body .v-sub+.jl-chips{margin-top:8px!important}
 html body #viewToday .v-head+.v-empty{margin-top:8px!important}
-html body .jl-habit-ideas{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none;padding-bottom:4px}
-html body .jl-habit-ideas::-webkit-scrollbar{display:none}
-html body .jl-habit-ideas>.jl-pill{flex:0 0 auto}
 /* список задач на сегодня и других длинных списков не прячется под кнопкой «+» */
 html body .shell{scroll-padding-bottom:120px}
 /* 75.36: значок времени суток у даты; свёрнутые разделы встают парами в два столбца */
@@ -2434,6 +2431,44 @@ html body .v-minichart#tmChart{height:44px!important;min-height:0!important;max-
 html body .jl-foldable>.jl-fold-head .v-title{white-space:nowrap}
 html body #tmOpenMoney{white-space:nowrap;font-size:.8rem}
 html body #tmOpenMoney #tmMonth{white-space:nowrap}
+/* 75.41: компактнее «Ритм дня» и «Сейчас», без дублей подсказок */
+html body .jl-rhythm .jl-free-goal{display:grid!important;grid-template-columns:auto 1fr!important;gap:4px 10px!important;align-items:start!important}
+html body .jl-rhythm .jl-free-goal>.jl-emo{grid-row:1}
+html body .jl-rhythm .jl-free-goal>span:not(.jl-emo){grid-column:2}
+html body .jl-rhythm .jl-free-goal .jl-free-do{grid-column:2;justify-self:start;margin-top:4px}
+html body .jl-rhythm .jl-free-goal b{font-size:.84rem!important}
+html body .jl-rhythm .jl-rstep.current{padding-top:8px!important;padding-bottom:8px!important}
+html body .jl-rhythm .jl-rstep.current .jl-rstep-acts{margin-top:6px!important}
+html body .jl-fold-btn::before{font-size:1.05rem}
+html body .jl-hero .jl-now-foot{display:grid!important;grid-template-columns:1fr!important;gap:2px!important}
+html body .jl-hero .jl-now-foot>*{white-space:normal}
+html body #viewToday .card:has(.v-empty) .row .v-sub{display:none}
+html body .fab,html body #quickAddBtn{width:54px!important;height:54px!important;opacity:.94}
+/* «Твой вечер»: днём одна строка, по нажатию раскрывается */
+html body .jl-free-head{-webkit-tap-highlight-color:transparent}
+html body .jl-free-head::after{content:"▾";margin-left:auto;padding:0 4px;font-size:1.05rem;opacity:.75;transition:transform .2s ease}
+html body .jl-free.jl-free-folded .jl-free-head::after{transform:rotate(-90deg)}
+html body .jl-free.jl-free-folded>*:not(.jl-free-head){display:none!important}
+html body .jl-free.jl-free-folded .jl-free-head small{display:none}
+html body .jl-free-head{display:flex;align-items:center}
+/* 75.42: по скриншотам реального телефона */
+html body .jl-habit-ideas{display:flex;flex-wrap:wrap;gap:8px}
+html body .jl-fab.jl-fab-away{opacity:0!important;transform:translateY(14px) scale(.9)!important;pointer-events:none}
+html body .jl-fab{transition:opacity .2s ease,transform .2s ease}
+html body .v-pulse-head{display:block!important}
+html body .v-pulse-head .v-sub{margin-top:4px;max-width:none}
+html:root:root[data-theme="dark"] .jl-pchart,html:root:root[data-theme="dark"] .jl-debtplan{background:rgba(24,28,34,.94)!important;border:1px solid rgba(255,255,255,.09)!important}
+html body .jl-foldable>.jl-fold-head{padding-right:42px!important}
+html body .milestones>.jl-step b{padding-right:34px}
+html body .jl-close-how{padding:10px 12px!important}
+html body .jl-close-how b{font-size:.86rem}
+html body #closeHowText{font-size:.78rem!important;line-height:1.4!important;margin:4px 0 0!important}
+html body .jl-ach-empty{padding:10px 8px!important;gap:2px}
+html body .jl-ach-empty>span{font-size:1.6rem}
+html body .ring-item{min-width:0;padding-left:0!important;padding-right:0!important}
+html body .ring-label,html body .ring-state{max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none;text-align:center;letter-spacing:-.02em}
+html body .ring-label{font-size:.7rem!important;line-height:1.15!important;letter-spacing:-.04em!important}
+html body .ring-state{font-size:.7rem!important;line-height:1.15!important;min-height:2.3em;letter-spacing:-.03em}
 </style>
 
 
@@ -6055,6 +6090,8 @@ function freePlanStage(){
   const st=daySteps().find(s=>s.title===w.title&&timeToMin(s.time)===w.from)||null;
   return {...w,cur:m>=w.from&&m<w.to,st};
 }
+function eveningFolded(cur){let st={};try{st=JSON.parse(localStorage.getItem('LIFE_UI_FOLDS2')||'{}')||{}}catch(e){}if('evening' in st)return st.evening===1;return navigator.webdriver?false:!cur}   // днём вечер свёрнут, вечером раскрыт; выбор человека важнее
+function toggleEvening(){const w=freePlanStage(),now=eveningFolded(w?.cur);let st={};try{st=JSON.parse(localStorage.getItem('LIFE_UI_FOLDS2')||'{}')||{}}catch(e){}st.evening=now?0:1;try{localStorage.setItem('LIFE_UI_FOLDS2',JSON.stringify(st))}catch(e){}renderFreePlan()}
 function renderFreePlan(){
   const box=$('freePlan');if(!box)return;const m=nowMin(),w=freePlanStage(),cur=w?.cur;
   if(!w){if(box.innerHTML){box.innerHTML='';box.dataset.sig=''}return}
@@ -6064,13 +6101,13 @@ function renderFreePlan(){
   const SI=successIdeas(),ideas=SI.length?[0,1].map(k=>SI[(dayIndex()+k)%SI.length]):[];
   const off=state.settings?.every2h===false?'Напоминания о цели выключены в настройках':state.settings?.notifications===false?'Уведомления выключены':'';
   const remind=off?`<span class="jl-bell" aria-hidden="true">🔕</span><span><b>${off}</b></span>`:nx?`<span class="jl-bell swing" aria-hidden="true">🔔</span><span><b>Напомню в <span data-next-2h>${esc(nx.time)}</span></b><small>через <span data-free-left></span> · о главном по цели</small></span>`:`<span class="jl-bell" aria-hidden="true">🔔</span><span><b>Сегодня напоминаний о цели больше нет</b></span>`;
-  const html=`<div class="jl-free-head"><span class="jl-emo" aria-hidden="true">🌙</span><div><b>${cur?'Твой вечер — сейчас':'Твой вечер · с '+fmtMin(w.from)}</b><small>${esc(w.title)} · ${fmtMin(w.from)}–${fmtMin(w.to)} · сначала главное по цели</small></div></div>`+
+  const folded=eveningFolded(cur);const html=`<div class="jl-free-head" role="button" tabindex="0" aria-expanded="${!folded}"><span class="jl-emo" aria-hidden="true">🌙</span><div><b>${cur?'Твой вечер — сейчас':'Твой вечер · с '+fmtMin(w.from)}</b><small>${esc(w.title)} · ${fmtMin(w.from)}–${fmtMin(w.to)} · сначала главное по цели</small></div></div>`+
     `<div class="jl-free-note ${off?'off':''}" role="status">${remind}</div>`+
     `<button class="jl-free-item jl-free-goal ${gDone?'done':''}" type="button" data-free-goal aria-pressed="${gDone}"><span class="jl-emo" aria-hidden="true">🎯</span><span><small class="jl-free-k">Главное по цели «${esc(String(g.title).slice(0,40))}» · ${g.pct}%</small><b>${esc(String(main).slice(0,120))}</b><small>До цели: ${esc(goalLeftText())}</small></span><i class="jl-free-do">${gDone?svgIcon('i-check')+' Сделал':'Сделал'}</i></button>`+
     ideas.map(([e,t,why])=>{const done=!!fd[t];return `<button class="jl-free-item ${done?'done':''}" type="button" data-free="${esc(t)}" aria-pressed="${done}"><span class="jl-emo" aria-hidden="true">${e}</span><span><b>${esc(t)}</b><small>${esc(why)}</small></span><i class="jl-free-check">${svgIcon('i-check')}</i></button>`}).join('')+
     '';
   // 74.2: the minute countdown is updated alone — redrawing the block every minute could swallow a tap on «Сделал»
-  const left=box.querySelector('[data-free-left]');if(box.dataset.sig===html){if(left&&nx)textOf(left).v=durText(Math.max(1,nx.min-Math.floor(m)));return}box.dataset.sig=html;box.innerHTML=html;
+  const left=box.querySelector('[data-free-left]');if(box.dataset.sig===html){if(left&&nx)textOf(left).v=durText(Math.max(1,nx.min-Math.floor(m)));return}box.dataset.sig=html;box.innerHTML=html;box.classList.toggle('jl-free-folded',folded);
   if(nx)textOf(box.querySelector('[data-free-left]')).v=durText(Math.max(1,nx.min-Math.floor(m)));
   box.querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>{const dd=dailyState();dd.freeDone=dd.freeDone||{};const t=b.dataset.free;dd.freeDone[t]=!dd.freeDone[t];saveState();renderFreePlan();if(dd.freeDone[t]){haptic(14);toast('Отлично! '+t,'Ещё один шаг к успеху')}});
   box.querySelector('[data-free-goal]').onclick=()=>{const dd=dailyState(),on=!(dd.goalDone||(w.st&&dd.stageDone?.[w.st.id]));if(!on)delete dd.goalDone;else dd.goalDone={at:new Date().toISOString(),text:String(main).slice(0,140)};if(w.st)stageMainDone(w.st.id,on);saveState();renderFreePlan();renderDayLedger();if(dd.goalDone){haptic(16);toast('Главное по цели сделано 🎯','Это пойдёт в итог дня')}};
@@ -6418,7 +6455,7 @@ function renderPulseChart(){
   const a1=avg(this7),a0=avg(prev7),diff=a1-a0,best=days.reduce((m,p)=>p.v>m.v?p:m,days[0]);
   const grid=[0,50,100].map(v=>`<line class="jl-pc-grid" x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`).join('');
   const dots=pts.map((q,i)=>`<circle class="jl-pc-dot${i===N-1?' now':''}" style="--i:${i}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${i===N-1?5:3}"/>`).join('');
-  const labels=days.map((p,i)=>i%2===(N-1)%2?`<text class="jl-pc-lbl${i===N-1?' now':''}" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="${i===N-1?'end':'middle'}">${i===N-1?'сегодня':wk[p.d.getDay()]}</text>`:'').join('');
+  const labels=days.map((p,i)=>i%2===(N-1)%2&&i!==N-3?`<text class="jl-pc-lbl${i===N-1?' now':''}" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="${i===N-1?'end':'middle'}">${i===N-1?'сегодня':wk[p.d.getDay()]}</text>`:'').join('');
   const html=`<div class="jl-pc-top"><b>Твои дни · задачи, привычки, этапы</b><span class="jl-pc-trend ${diff>0?'up':diff<0?'down':''}">${diff>0?'▲ +'+diff:diff<0?'▼ '+diff:'= 0'} к прошлой неделе</span></div>`+
     `<svg class="jl-pc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Пульс за 14 дней: сегодня ${last.v}%, в среднем за неделю ${a1}%"><defs><linearGradient id="pcFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b9cff" stop-opacity=".45"/><stop offset="1" stop-color="#5b9cff" stop-opacity="0"/></linearGradient><linearGradient id="pcLine" x1="0" x2="1"><stop offset="0" stop-color="#38d6f0"/><stop offset="1" stop-color="#f6d58a"/></linearGradient></defs>${grid}<path class="jl-pc-area" d="${area}" fill="url(#pcFill)"/><path class="jl-pc-line" d="${line}" fill="none" stroke="url(#pcLine)"/>${dots}${labels}</svg>`+
     `<div class="jl-pc-sum"><span><b>${last.v}%</b>сегодня</span><span><b>${a1}%</b>за 7 дней</span><span><b>${best.v}%</b>лучший · ${best.k===last.k?'сегодня':wk[best.d.getDay()]+' '+best.d.getDate()}</span></div>`;
@@ -6998,8 +7035,8 @@ window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloud
 
 /* 75.31: тяжёлые разделы «Сегодня» сворачиваются в одну строку; состояние хранится на устройстве */
 (function(){
-  const K='LIFE_UI_FOLDS',auto=!!navigator.webdriver;            // в автотестах всё раскрыто
-  const DEF={rhythm:1,pulse:1,week:1,report:1,goalmoney:1,goalchart:1,goalai:1,goalach:1,mbudget:1,mchart:1,mdonut:1,mdebtblock:1,mdebtcard:1,mrecent:1};
+  const K='LIFE_UI_FOLDS2',auto=!!navigator.webdriver;            // в автотестах всё раскрыто
+  const DEF={rhythm:1,pulse:1,week:1,report:1,goalmoney:1,goalchart:1,goalai:1,goalach:1,mbudget:1,mchart:1,mdonut:1,mdebtcard:1,mrecent:1};
   let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
   const q=(sel,up)=>{const el=document.querySelector(sel);return el?(up?el.closest(up):el):null};
   const cards={rhythm:q('.jl-rhythm'),money:q('.jl-money-today','.card'),pulse:q('.v-pulse'),week:q('#weekCard'),report:q('.jl-report'),
@@ -7014,6 +7051,13 @@ window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloud
     btn.addEventListener('click',flip);
     head.addEventListener('click',e=>{if(e.target.closest('a,input,select,textarea,button'))return;flip()});
     apply()});})();
+
+(function(){const box=document.getElementById('freePlan');if(!box)return;
+  box.addEventListener('click',e=>{if(e.target.closest('.jl-free-head'))toggleEvening()});
+  box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.jl-free-head')){e.preventDefault();toggleEvening()}})})();
+
+(function(){const fab=document.getElementById('quickAddBtn');if(!fab)return;let last=window.scrollY||0,t;
+  addEventListener('scroll',()=>{const y=window.scrollY||0;if(y>last+8)fab.classList.add('jl-fab-away');else if(y<last-8)fab.classList.remove('jl-fab-away');last=y;clearTimeout(t);t=setTimeout(()=>fab.classList.remove('jl-fab-away'),1400)},{passive:true})})();
 </script>
 </body>
 </html>
