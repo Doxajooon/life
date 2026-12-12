@@ -2473,6 +2473,35 @@ html body .ring-state{font-size:.7rem!important;line-height:1.15!important;min-h
 html body .jl-salary{flex-wrap:wrap;row-gap:10px}
 html body .jl-salary>span{flex:1 1 100%}
 html body .jl-salary>.btn{flex:1 1 100%;min-height:44px;justify-content:center}
+
+/* 75.50 «Terminal Pro»: тёмная тема — чёрный фон с едва заметной сеткой, тонкие рамки, зелёный акцент, цифры моноширинные. Светлая тема не тронута. */
+html:root:root:root[data-theme="dark"]{--bg:#070b10;--panel:#0d131b;--soft:#0a1017;--line:#1c2733;--text:#e3ebf3;--muted:#93a4b7;--blue:#3ddc97;--blue-dark:#7fe8bb;--blue-soft:#0c2a20;--green:#3ddc97;--green-soft:#0c2a20;--radius:10px;--r:10px;--tp-acc:#3ddc97;--tp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+html:root:root:root[data-theme="dark"] body{background:#070b10!important}
+html:root:root:root[data-theme="dark"] .jl-sky.jl-sky{background:#070b10!important;background-image:linear-gradient(rgba(61,220,151,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(61,220,151,.045) 1px,transparent 1px)!important;background-size:28px 28px!important}
+html:root:root:root[data-theme="dark"] .jl-sky.jl-sky i,html:root:root:root[data-theme="dark"] .jl-sky.jl-sky::before,html:root:root:root[data-theme="dark"] .jl-sky.jl-sky::after{display:none!important}
+html:root:root:root[data-theme="dark"] .card,html:root:root:root[data-theme="dark"] .jl-hero,html:root:root:root[data-theme="dark"] .jl-salary,html:root:root:root[data-theme="dark"] .jl-quote,html:root:root:root[data-theme="dark"] #prayerBox,html:root:root:root[data-theme="dark"] #viewToday>.card,html:root:root:root[data-theme="dark"] #viewToday>.jl-freeline,html:root:root:root[data-theme="dark"] .jl-free,html:root:root:root[data-theme="dark"] .jl-monthsum,html:root:root:root[data-theme="dark"] .money-pane .card{background:#0d131b!important;border:1px solid #1c2733!important;border-radius:10px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root:root:root[data-theme="dark"] .jl-hero{border-left:3px solid var(--tp-acc)!important;background:linear-gradient(90deg,rgba(61,220,151,.07),#0d131b 38%)!important}
+html:root:root:root[data-theme="dark"] .jl-salary{border-left:3px solid #f2b451!important}
+html:root:root:root[data-theme="dark"] .jl-now,html:root:root:root[data-theme="dark"] .jl-nf,html:root:root:root[data-theme="dark"] .v-kpi,html:root:root:root[data-theme="dark"] .kpi,html:root:root:root[data-theme="dark"] .jl-rstep,html:root:root:root[data-theme="dark"] .jl-pchart,html:root:root:root[data-theme="dark"] .jl-debt-cell{background:#0a1017!important;border:1px solid #16212c!important;border-radius:8px!important;box-shadow:none!important}
+html:root:root:root[data-theme="dark"] .clock-time,html:root:root:root[data-theme="dark"] .clock-state,html:root:root:root[data-theme="dark"] .kpi .value,html:root:root:root[data-theme="dark"] .v-kpi .value,html:root:root:root[data-theme="dark"] .value,html:root:root:root[data-theme="dark"] .ring-label{font-family:var(--tp-mono)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+html:root:root:root[data-theme="dark"] .clock-time{color:var(--tp-acc)!important;text-shadow:0 0 18px rgba(61,220,151,.35)}
+html:root:root:root[data-theme="dark"] .clock-state{color:#9be9c6!important;letter-spacing:.06em!important;text-transform:uppercase}
+html:root:root:root[data-theme="dark"] .btn.primary,html:root:root:root[data-theme="dark"] button.primary{background:var(--tp-acc)!important;color:#04130c!important;border:1px solid var(--tp-acc)!important;border-radius:8px!important;box-shadow:none!important;font-weight:700}
+html:root:root:root[data-theme="dark"] .btn:not(.primary){background:#0a1017!important;border:1px solid #243342!important;border-radius:8px!important;color:var(--text)!important}
+html:root:root:root[data-theme="dark"] .jl-fab,html:root:root:root[data-theme="dark"] #quickAddBtn{background:var(--tp-acc)!important;color:#04130c!important;border:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(61,220,151,.5),0 8px 22px rgba(0,0,0,.6)!important}
+html:root:root:root[data-theme="dark"] #bottomNav,html:root:root:root[data-theme="dark"] nav.bottom{background:#070b10!important;border-top:1px solid #1c2733!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html:root:root:root[data-theme="dark"] #bottomNav button,html:root:root:root[data-theme="dark"] nav.bottom button{border-radius:8px!important;background:transparent!important;color:#93a4b7!important;box-shadow:none!important}
+html:root:root:root[data-theme="dark"] #bottomNav .active,html:root:root:root[data-theme="dark"] #bottomNav [aria-current],html:root:root:root[data-theme="dark"] #bottomNav [aria-selected="true"],html:root:root:root[data-theme="dark"] nav.bottom .active{color:var(--tp-acc)!important;background:rgba(61,220,151,.1)!important;border:1px solid rgba(61,220,151,.35)!important}
+html:root:root:root[data-theme="dark"] header{background:#070b10!important;border-bottom:1px solid #1c2733!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root:root:root[data-theme="dark"] input,html:root:root:root[data-theme="dark"] select,html:root:root:root[data-theme="dark"] textarea{background:#0a1017!important;border:1px solid #243342!important;border-radius:8px!important;color:var(--text)!important}
+html:root:root:root[data-theme="dark"] input:focus,html:root:root:root[data-theme="dark"] select:focus,html:root:root:root[data-theme="dark"] textarea:focus,html:root:root:root[data-theme="dark"] button:focus-visible{outline:2px solid var(--tp-acc)!important;outline-offset:2px}
+html:root:root:root[data-theme="dark"] .v-add,html:root:root:root[data-theme="dark"] .v-add.sm{background:var(--tp-acc)!important;color:#04130c!important;border:0!important;border-radius:10px!important;box-shadow:0 0 0 1px rgba(61,220,151,.45)!important}
+html:root:root:root[data-theme="dark"] .v-add svg,html:root:root:root[data-theme="dark"] .v-add .ui-icon{color:#04130c!important;stroke:#04130c!important}
+html:root:root:root[data-theme="dark"] button.gold{background:var(--tp-acc)!important;color:#04130c!important;border:1px solid var(--tp-acc)!important;border-radius:8px!important;box-shadow:none!important}
+html:root:root:root[data-theme="dark"] .v-kpi{background:#0a1017!important}
+html:root:root:root[data-theme="dark"] .jl-pill.gold{background:var(--tp-acc)!important;color:#04130c!important;border:1px solid var(--tp-acc)!important;border-radius:8px!important;box-shadow:none!important;font-weight:700}
+html:root:root:root[data-theme="dark"] .jl-pill.gold svg,html:root:root:root[data-theme="dark"] .jl-pill.gold .ui-icon{color:#04130c!important;stroke:#04130c!important}
+html:root:root:root[data-theme="dark"] .jl-pill{border-radius:8px!important}
 </style>
 
 
