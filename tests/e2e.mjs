@@ -2967,7 +2967,7 @@ await test("Первый кадр без мигания: тема, шрифт и
   await page.goto(APP, { waitUntil: "domcontentloaded" });
   const r = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, sky: getComputedStyle(document.querySelector(".jl-sky")).backgroundImage, fs: getComputedStyle(document.documentElement).fontSize }));
   assert.equal(r.theme, "dark", "dark theme is set in the markup, not by a script");
-  assert.ok(r.sky.includes("data:image/webp") && !/kaaba/i.test(r.sky), "the first frame already shows the soft sky scene, never the old photo");
+  assert.ok(r.sky.includes("linear-gradient") && !r.sky.includes("data:image") && !/kaaba/i.test(r.sky), "the first frame already shows the Terminal Pro grid background (no photo, no flash of the old picture)");
   assert.equal(r.fs, "17.6px", "the default text size is set in CSS, so it does not jump when scripts start");
   await ctx.close();
 });
