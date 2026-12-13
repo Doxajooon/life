@@ -2563,6 +2563,32 @@ html:root:root:root[data-theme="light"] .jl-gh-tiles .t-left b{color:#f2b451!imp
 html:root:root:root[data-theme="light"] .jl-gh-tiles .t-pass b{color:#7fdcf7!important}
 html:root:root:root[data-theme="light"] .card.v-pulse .ring-state,html:root:root:root[data-theme="light"] #viewToday>.card.v-pulse .ring-state{--blue:#bcd6ff;--cyan:#a5f0fa;--orange:#fed7aa;--green:#a7f3d0;--purple:#e9d5ff;--red:#fecaca}
 html:root:root:root[data-theme="light"] .jl-focus-item>div>span,html:root:root:root[data-theme="light"] #dashFinancialText{color:#93a4b7!important}
+
+/* 75.53: правки по скриншотам с телефона — кольцо цели без наложения иконки, плитки цели не вылезают, пустая рамка вечера скрыта, отступы «Сейчас», стрелка не закрывает заголовок */
+html:root:root:root .jl-free:empty{display:none!important}
+html:root:root:root .jl-now{background:transparent!important;border:0!important;box-shadow:none!important}
+html:root:root:root .jl-foldable>.jl-fold-head,html:root:root:root .jl-foldable .jl-fold-head{padding-right:34px!important;box-sizing:border-box}
+html:root:root:root .card.jl-goalhero .jl-goalring-ico{display:none!important}
+html:root:root:root .card.jl-goalhero .jl-goalring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.95rem!important}
+html:root:root:root .card.jl-goalhero .goal-why{font-size:.82rem!important;line-height:1.25!important}
+html:root:root:root .card.jl-goalhero .jl-goalring-info{font-size:.9rem;line-height:1.25;min-width:0}
+html:root:root:root .card.jl-goalhero .jl-lag,html:root:root:root .card.jl-goalhero .jl-goalring-info span{font-size:.82rem!important;line-height:1.25!important}
+html:root:root:root .card.jl-goalhero .jl-gh-tiles>div{min-width:0;overflow:hidden;padding:6px 8px!important}
+html:root:root:root .card.jl-goalhero .jl-gh-tiles small{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:.72rem!important;min-width:0}
+html:root:root:root .card.jl-goalhero .jl-gh-tiles small svg.ui-icon{width:1em;height:1em;flex:0 0 auto;margin:0!important}
+html:root:root:root .card.jl-goalhero .jl-gh-tiles b{white-space:nowrap;font-size:1rem!important}
+html:root:root:root .card.jl-goalhero .jl-gh-tiles em{font-size:.7rem!important;line-height:1.2;font-style:normal;white-space:normal}
+
+/* 75.54: «Полный разбор» не шире экрана — длинный текст кнопки AI переносится, колонки сетки могут сжиматься */
+html:root:root:root .jl-deep{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+html:root:root:root .jl-deep>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+html:root:root:root .jl-deep .jl-deep-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+html:root:root:root .jl-deep .jl-deep-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html:root:root:root .jl-deep .jl-week-btn{white-space:normal!important;height:auto!important;min-height:44px;line-height:1.25;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
+html:root:root:root .jl-deep .jl-week-btn span{white-space:normal!important;min-width:0}
+html:root:root:root .modal{overflow-x:hidden}
+html:root:root:root .close-row{flex-wrap:wrap;gap:8px}
+html:root:root:root .close-row>*{min-width:0}
 </style>
 
 
