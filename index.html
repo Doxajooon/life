@@ -2594,6 +2594,9 @@ html:root:root:root .close-row>*{min-width:0}
 html:root:root:root .jl-fab,html:root:root:root #quickAddBtn{width:52px!important;height:52px!important;border-radius:16px!important;opacity:.86}
 html:root:root:root .jl-fab:active,html:root:root:root .jl-fab:focus-visible{opacity:1}
 html:root:root:root .jl-report.closed #saveReportBtn>svg.ui-icon{display:none}
+
+/* 75.56: режим «Коротко» — на «Сегодня» остаются часы, задачи, долг, деньги и цель; остальное скрыто, пока режим включён */
+html:root:root:root body.jl-brief #viewToday>.jl-after,html:root:root:root body.jl-brief #viewToday>.jl-rhythm,html:root:root:root body.jl-brief #viewToday>.jl-habits,html:root:root:root body.jl-brief #viewToday>.v-pulse,html:root:root:root body.jl-brief #viewToday>.jl-week,html:root:root:root body.jl-brief #viewToday>.jl-report{display:none!important}
 </style>
 
 
@@ -2996,6 +2999,7 @@ html:root:root:root .jl-report.closed #saveReportBtn>svg.ui-icon{display:none}
     <div class="v-row"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-text"></use></svg></span><span class="v-row-main"><b>Размер текста</b><small>Масштаб нового интерфейса</small></span><select id="setFontScale" aria-label="Размер текста"><option value="1">Мелкий</option><option value="1.1">Обычный</option><option value="1.2">Крупный</option></select></div>
     <div class="v-row"><span class="v-row-ico" style="--c:var(--purple)"><svg class="ui-icon" aria-hidden="true"><use href="#i-text"></use></svg></span><span class="v-row-main"><b>Шрифт</b><small>Какой приятнее глазам</small></span><select id="setFont" aria-label="Шрифт"><option value="manrope">Manrope — мягкий</option><option value="nunito">Nunito — округлый</option><option value="inter">Inter — строгий</option></select></div>
     <div class="v-row"><span class="v-row-ico" style="--c:var(--gold)"><svg class="ui-icon" aria-hidden="true"><use href="#i-bulb"></use></svg></span><span class="v-row-main"><b>Цитаты дня</b><small>Что показывать на «Сегодня»</small></span><select id="setQuoteSet" aria-label="Цитаты дня"><option value="hadith">Хадисы</option><option value="general">Мотивация</option><option value="off">Выключить</option></select></div>
+    <label class="v-row"><span class="v-row-ico" style="--c:var(--blue)"><svg class="ui-icon" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="v-row-main"><b>Режим «Коротко»</b><small>На «Сегодня» только главное: время, задачи, деньги, цель</small></span><span class="v-switch"><input type="checkbox" id="setBrief"><i></i></span></label>
     <label class="v-row"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"></use></svg></span><span class="v-row-main"><b>Время намаза</b><small>Пять намазов на «Сегодня» и напоминание</small></span><span class="v-switch"><input type="checkbox" id="setPrayerOn"><i></i></span></label>
     <div class="v-row" id="prayerCityRow"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"></use></svg></span><span class="v-row-main"><b>Город для намаза</b><small id="prayerCitySub">Время считается по солнцу</small></span><select id="setPrayerCity" aria-label="Город для намаза"></select></div>
     <div class="v-row" id="prayerAsrRow"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-clock"></use></svg></span><span class="v-row-main"><b>Аср</b><small>Мазхаб для времени Аср</small></span><select id="setPrayerAsr" aria-label="Время Аср по мазхабу"><option value="hanafi">Ханафи</option><option value="shafii">Шафии, Малики, Ханбали</option></select></div>
@@ -3020,7 +3024,7 @@ html:root:root:root .jl-report.closed #saveReportBtn>svg.ui-icon{display:none}
     <button class="v-row" type="button" id="setBackupRow"><span class="v-row-ico" style="--c:var(--green)"><svg class="ui-icon" aria-hidden="true"><use href="#i-backup"></use></svg></span><span class="v-row-main"><b>Резервные копии</b><small>Копия за каждый день, 14 дней — вернуть в один тап</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
     <button class="v-row" type="button" id="setWeekRow"><span class="v-row-ico" style="--c:var(--cyan)"><svg class="ui-icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span><span class="v-row-main"><b>График по дням недели</b><small id="setWeekSub">Свои часы или выходной для каждого дня</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
     <button class="v-row" type="button" id="setAdvancedRow"><span class="v-row-ico" style="--c:var(--blue)"><svg class="ui-icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="v-row-main"><b>Расширенные настройки</b><small>Расписание дня, валюта, касса, AI, копия в файл</small></span><span class="v-row-val"><svg class="ui-icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span></button>
-    <div class="v-row"><span class="v-row-ico" style="--c:var(--muted)"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"></use></svg></span><span class="v-row-main"><b>О приложении</b><small><span data-app-name>Life</span> · офлайн-first · Supabase</small></span><span class="v-row-val jl-app-ver" id="appVersion">74.9</span></div>
+    <div class="v-row"><span class="v-row-ico" style="--c:var(--muted)"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"></use></svg></span><span class="v-row-main"><b>О приложении</b><small><span data-app-name>Life</span> · офлайн-first · Supabase</small></span><span class="v-row-val jl-app-ver" id="appVersion">75.56</span></div>
   </div>
 </section>
 
@@ -3076,7 +3080,7 @@ try{var d=document.documentElement,t=localStorage.getItem("LIFE_UI_THEME"),f=par
 
 'use strict';
 // the name and the version the person sees — change them only here (Android: strings.xml, Windows: .csproj <Product>)
-const APP_NAME='Life',APP_VERSION='74.9';
+const APP_NAME='Life',APP_VERSION='75.56';
 const KEY='LIFE_CONTROL_V52';
 const BACKUP_KEY='LIFE_CONTROL_V52_SNAPSHOT';
 const BACKUP2_KEY='LIFE_CONTROL_V52_SNAPSHOT_2';
@@ -3579,6 +3583,7 @@ function applyV73(s){
   if(typeof s.settings.loudReminders!=='boolean')s.settings.loudReminders=true;
   // 74.2: prayer times — no value means «follow the hadiths» (prayerOn()); only clean wrong types
   if('prayerOn' in s.settings&&typeof s.settings.prayerOn!=='boolean')delete s.settings.prayerOn;
+  if('briefToday' in s.settings&&typeof s.settings.briefToday!=='boolean')delete s.settings.briefToday;
   for(const k of ['prayerCity','prayerAsr'])if(k in s.settings&&typeof s.settings[k]!=='string')delete s.settings[k];
   // 74.2: «Путь к свободе» — the stops already passed before 74.2 count as won (no confetti for the past)
   if(!Array.isArray(s.debts.freedomWon)){const base=Math.max(Number(s.debtBaseline)||0,s.debts.bank+s.debts.firms),left=s.debts.bank+s.debts.firms,pct=base>0?Math.floor((base-left)/base*100):0;s.debts.freedomWon=base>0?FREEDOM_STOPS.filter(x=>pct>=x&&(x<100||left<=0)):[]}
@@ -4338,7 +4343,7 @@ const MOTIVATIONS=[
    Asr by madhab — Hanafi shadow ×2 by default). Shown with the hadiths (or switched on by hand), a reminder at each time. */
 const PRAYER_CITIES={dushanbe:['Душанбе',38.56,68.79],khujand:['Худжанд',40.28,69.62],bokhtar:['Бохтар',37.84,68.78],kulob:['Куляб',37.91,69.78],khorog:['Хорог',37.49,71.55],istaravshan:['Истаравшан',39.91,69.0],tashkent:['Ташкент',41.3,69.24],samarkand:['Самарканд',39.65,66.96],bishkek:['Бишкек',42.87,74.59],almaty:['Алматы',43.24,76.89],moscow:['Москва',55.76,37.62],spb:['Санкт-Петербург',59.94,30.31],istanbul:['Стамбул',41.01,28.98],dubai:['Дубай',25.2,55.27],makkah:['Мекка',21.42,39.83]};
 const PRAYER_NAMES=[['fajr','Фаджр'],['dhuhr','Зухр'],['asr','Аср'],['maghrib','Магриб'],['isha','Иша']];
-function prayerOn(){const v=state?.settings?.prayerOn;return typeof v==='boolean'?v:quoteSet()==='hadith'}
+/* 75.56: «Коротко» — на «Сегодня» только главное; блоки не удаляются, режим выключается в настройках */ function briefOn(){return state?.settings?.briefToday===true} function applyBrief(){document.body.classList.toggle('jl-brief',briefOn())} function prayerOn(){const v=state?.settings?.prayerOn;return typeof v==='boolean'?v:quoteSet()==='hadith'}
 // 74.5: a city not chosen yet → Khujand (the owner's city); a chosen one is never touched
 function prayerCity(){const c=state?.settings?.prayerCity;return PRAYER_CITIES[c]?c:'khujand'}
 function prayerTimes(date=new Date(),city=prayerCity(),asr=state?.settings?.prayerAsr==='shafii'?1:2){
@@ -4845,7 +4850,7 @@ function openDayProgress(){
   $('closeModalBtn').onclick=closeModal;updateDayProgressModal();clearInterval(dayProgressTimer);dayProgressTimer=setInterval(updateDayProgressModal,1000);
 }
 
-function renderToday(){
+function renderToday(){applyBrief();
   autoCompleteExpiredStages();renderTodayLight();renderControlDashboard();const d=new Date(),info=getStageInfo(),rep=dayReport(),dd=dailyState();
   textOf($('todayTitle')).v=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});textOf($('todayDate')).v=d.toLocaleDateString('ru-RU',{weekday:'long'})+' · '+d.getFullYear();
   const mo=motivation(),qf=$('motivationText')?.closest('.jl-quote');if(qf&&qf.hidden!==!mo)qf.hidden=!mo;if(mo){textOf($('motivationText')).v=String(mo.text||'').split(/\n+\s*Сегодня:/)[0].trim();textOf($('motivationSource')).v=mo.source?`${mo.author} — ${mo.source}`:mo.author}
@@ -6968,7 +6973,7 @@ function renderSettingsView(){renderSyncWarn();
   {const tp=$('setTheme');if(tp)tp.value=themeChoice()}set('setNotifyAll',state.settings.notifications);set('setNotifyTasks',state.settings.notifyTasks!==false);set('setNotifyFinance',state.settings.notifyFinance!==false);set('setNotifyGoals',state.settings.notifyGoals!==false);set('setNotifySound',state.settings.sound!==false);set('setLoudReminders',state.settings.loudReminders!==false);set('setQuietHours',state.settings.quietHours===true);{const lr=$('loudRow');if(lr)lr.style.display=window.AndroidBridge?.setLoudReminders?'':'none'}set('setEvery2h',state.settings.every2h!==false);
   const sf=$('setFont');if(sf)sf.value=state.settings.font||'manrope';const qs=$('setQuoteSet');if(qs)qs.value=quoteSet();
   {const pc=$('setPrayerCity');if(pc&&!pc.options.length)pc.innerHTML=Object.entries(PRAYER_CITIES).map(([k,c])=>`<option value="${k}">${esc(c[0])}</option>`).join('');if(pc)pc.value=prayerCity();
-   const po=$('setPrayerOn');if(po)po.checked=prayerOn();if($('setPrayerAsr'))$('setPrayerAsr').value=state.settings.prayerAsr==='shafii'?'shafii':'hanafi';
+   const po=$('setPrayerOn');if(po)po.checked=prayerOn();const sb=$('setBrief');if(sb)sb.checked=briefOn();if($('setPrayerAsr'))$('setPrayerAsr').value=state.settings.prayerAsr==='shafii'?'shafii':'hanafi';
    for(const id of ['prayerCityRow','prayerAsrRow']){const r=$(id);if(r&&r.hidden===prayerOn())r.hidden=!prayerOn()}
    if(prayerOn()){const t=prayerTimes();setText('prayerCitySub',PRAYER_NAMES.map(([k,n])=>n+' '+(t[k]===null?'—':fmtMin(t[k]))).join(' · '))}}
   const fs=$('setFontScale');if(fs){const v=Number(state.settings.fontScale)||1.1;fs.value=v<1.05?'1':v>1.15?'1.2':'1.1'}
@@ -7061,7 +7066,7 @@ function bindV57(){
   $('setTheme').onchange=e=>{state.settings.theme=['light','dark','auto'].includes(e.target.value)?e.target.value:'dark';saveState();setTheme()};
   $('setLangRow').onclick=()=>toast('Язык интерфейса','Сейчас доступен русский язык.');$('setModeRow').onclick=()=>showView('viewDisplay');
   $('setPrayerOn').onchange=e=>{state.settings.prayerOn=e.target.checked;saveState();scheduleNativeTasks();renderSettingsView();renderToday();toast(e.target.checked?'Время намаза включено':'Время намаза выключено',e.target.checked?'Пять намазов на «Сегодня» и напоминание в каждое время.':'')};
-  $('setPrayerCity').onchange=e=>{state.settings.prayerCity=PRAYER_CITIES[e.target.value]?e.target.value:'khujand';saveState();scheduleNativeTasks();renderSettingsView();renderToday()};
+  $('setBrief').onchange=e=>{state.settings.briefToday=e.target.checked;saveState();applyBrief();toast(e.target.checked?'Режим «Коротко» включён':'Режим «Коротко» выключен',e.target.checked?'На «Сегодня» только главное. Выключить можно в настройках.':'')};   $('setPrayerCity').onchange=e=>{state.settings.prayerCity=PRAYER_CITIES[e.target.value]?e.target.value:'khujand';saveState();scheduleNativeTasks();renderSettingsView();renderToday()};
   $('setPrayerAsr').onchange=e=>{state.settings.prayerAsr=e.target.value==='shafii'?'shafii':'hanafi';saveState();scheduleNativeTasks();renderSettingsView();renderToday()};
   $('setQuoteSet')&&($('setQuoteSet').onchange=e=>{state.settings.quoteSet=QUOTE_SETS[e.target.value]?e.target.value:'hadith';state.settings.quoteSetChosen=true;saveState();renderAll();toast('Цитаты дня',QUOTE_SETS[state.settings.quoteSet])});
   $('setFont')&&($('setFont').onchange=e=>{state.settings.font=['manrope','nunito','inter'].includes(e.target.value)?e.target.value:'manrope';saveState();applyFont();toast('Шрифт изменён',e.target.selectedOptions[0]?.textContent||'')});$('setFontScale').onchange=e=>{state.settings.fontScale=clamp(Number(e.target.value)||1.1,1,1.22);saveState();setTheme()};
