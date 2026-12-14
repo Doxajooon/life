@@ -2589,6 +2589,11 @@ html:root:root:root .jl-deep .jl-week-btn span{white-space:normal!important;min-
 html:root:root:root .modal{overflow-x:hidden}
 html:root:root:root .close-row{flex-wrap:wrap;gap:8px}
 html:root:root:root .close-row>*{min-width:0}
+
+/* 75.55: плавающая «+» меньше и полупрозрачная, чтобы меньше закрывать кнопки; у кнопки «День закрыт ✓» одна галочка */
+html:root:root:root .jl-fab,html:root:root:root #quickAddBtn{width:52px!important;height:52px!important;border-radius:16px!important;opacity:.86}
+html:root:root:root .jl-fab:active,html:root:root:root .jl-fab:focus-visible{opacity:1}
+html:root:root:root .jl-report.closed #saveReportBtn>svg.ui-icon{display:none}
 </style>
 
 
