@@ -17,13 +17,13 @@ const desktop = read("desktop/MainWindow.xaml.cs");
 const csproj = read("desktop/JamalLife.Desktop.csproj");
 
 // one version everywhere
-assert.equal(pkg.version, "74.9.0");
-assert.match(gradle, /versionCode 749\b/); assert.match(gradle, /versionName '74\.9'/);
-assert.match(csproj, /<Version>74\.9\.0<\/Version>/);
+assert.equal(pkg.version, "75.56.0");
+assert.match(gradle, /versionCode 75056\b/); assert.match(gradle, /versionName '75\.56'/);
+assert.match(csproj, /<Version>75\.56\.0<\/Version>/);
 // 73: one APP_VERSION, shown only in «Настройки → О приложении» (not on the home or login screen); state schema stays 58
-assert.ok(html.includes("s.version=58") && (html.match(/\bAPP_VERSION=/g) || []).length === 1 && html.includes("APP_VERSION='74.9'") && html.includes('id="appVersion">74.9</span>'), "app version 74.1 from one constant (state schema 58)");
+assert.ok(html.includes("s.version=58") && (html.match(/\bAPP_VERSION=/g) || []).length === 1 && html.includes("APP_VERSION=\'75.56\'") && html.includes('id="appVersion">75.56</span>'), "app version 74.1 from one constant (state schema 58)");
 assert.ok(!html.includes("brand-ver") && !/auth-title[^>]*>[^<]*<span>V\d/.test(html) && !/>V\d\d</.test(html), "no version on the home screen or the login screen");
-assert.ok(sw.includes("'life-v74-9'"), "service worker cache must be life-v74-9");
+assert.ok(sw.includes("'life-v75-56'"), "service worker cache must be life-v75-56");
 assert.ok(!sw.includes("bg-kaaba") && !read("tools/sync-platforms.mjs").includes("bg-kaaba") && !read("index.html").toLowerCase().includes("kaaba"), "the old Kaaba photo is not used, cached or copied any more");
 
 // branding
