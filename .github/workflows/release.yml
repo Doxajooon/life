@@ -33,6 +33,8 @@ jobs:
         run: npm run test:e2e
       - name: Text contrast on the photo background (4 times of day, both themes)
         run: npm run test:contrast
+      - name: Phone layout (no screen or window wider than the phone, brief mode)
+        run: npm run test:layout
 
   android:
     needs: test
