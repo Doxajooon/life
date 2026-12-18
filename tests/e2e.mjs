@@ -1557,7 +1557,7 @@ await test("V72 D11: этапы цели — дорожка: текущий кр
   assert.deepEqual(r.cls, ["jl-step done", "jl-step current", "jl-step todo locked"]);
   assert.equal(r.pct, r.want, "the current stage shows the percent of milestoneAuto");
   assert.match(r.todo, /Чтобы закрыть: собери ещё/);
-  assert.match(r.done, /Закрыт 1 октября/); assert.match(r.lock, /🔒 Откроется после этапа 2/);
+  assert.match(r.done, /Закрыт 1 октября/); assert.match(r.lock, /Откроется после этапа 2/); /* 75.59: замок теперь значок, а не эмодзи */
   // a task straight from the stage
   await page.click("#milestones [data-ms-task]");
   assert.equal(await page.getAttribute('[data-task-goal][aria-pressed="true"]', "data-task-goal"), "1", "the stage is preselected in the task form");
@@ -2024,6 +2024,16 @@ await test("Вид: axe 0 нарушений на всех экранах и в 
       for (const x of v) bad.push(`${theme} ${name} — ${x}`);
     }
   }
+  // 75.59: цветовые палитры «Закат», «Лес», «Океан» меняют фон — текст на нём тоже должен читаться (обе темы)
+  for (const pal of ["sunset", "forest", "ocean"]) for (const theme of ["dark", "light"]) {
+    await page.evaluate(([t, p]) => { state.settings.theme = t; state.settings.palette = p; setTheme(); }, [theme, pal]);
+    for (const v of ["viewToday", "viewGoal", "viewMoney"]) {
+      await page.evaluate(v => { closeModal(); showView(v); window.scrollTo(0, 0); }, v); await page.waitForTimeout(80);
+      const vv = await page.evaluate(() => axe.run(document, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] }).then(r => r.violations.map(x => x.id + ": " + x.nodes.slice(0, 3).map(n => n.target.join(" ") + (n.any[0]?.data?.contrastRatio ? " " + n.any[0].data.contrastRatio : "")).join(", "))));
+      for (const x of vv) bad.push(`${theme}/${pal} ${v} — ${x}`);
+    }
+  }
+  await page.evaluate(() => { state.settings.palette = "logo"; setTheme(); });
   assert.deepEqual(bad, [], bad.slice(0, 12).join("\n"));
   assert.deepEqual(page.errors, []);
   await ctx.close();
