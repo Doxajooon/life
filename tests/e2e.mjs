@@ -2982,48 +2982,42 @@ await test("Первый кадр без мигания: тема, шрифт и
   await ctx.close();
 });
 
-await test("Сегодня глазами обычного пользователя: «Ритм дня» свёрнут, «Мои деньги» видны, раздел раскрывается и запоминается, без горизонтальной прокрутки", async () => {
+await test("Сегодня глазами обычного пользователя: все разделы раскрыты, кнопок «развернуть» нет, без горизонтальной прокрутки", async () => {
   const real = () => Object.defineProperty(navigator, "webdriver", { get: () => false });
   const { ctx, page } = await device(makeCloud(), { clock: new Date("2026-10-15T19:05:00+05:00"), init: real });
   const state0 = () => page.evaluate(() => ({
-    rhythm: document.querySelector(".jl-rhythm").classList.contains("jl-folded"),
-    money: document.querySelector(".card:has(.jl-money-today)").classList.contains("jl-folded"),
-    pulse: document.querySelector(".v-pulse").classList.contains("jl-folded"),
+    buttons: document.querySelectorAll(".jl-fold-btn").length,
+    folded: document.querySelectorAll(".jl-folded").length,
     over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     ribbons: [...document.querySelectorAll("#timeline, #freePlan, #milestones, .v-kpi4")].filter(e => getComputedStyle(e).overflowX !== "visible").length }));
   await page.evaluate(() => { closeModal(); showView("viewToday"); });
   let s = await state0();
-  assert.equal(s.rhythm, true, "the day rhythm starts folded for a real user");
-  assert.equal(s.money, false, "«Мои деньги» are visible, not folded");
-  assert.equal(s.pulse, true);
+  assert.equal(s.buttons, 0, "no fold buttons");
+  assert.equal(s.folded, 0, "nothing is folded");
   assert.ok(s.over <= 1, "no sideways scrolling: " + s.over);
   assert.equal(s.ribbons, 0, "no swipe-ribbons that hide content");
-  await page.locator(".jl-rhythm .jl-fold-btn").scrollIntoViewIfNeeded();
-  await page.click(".jl-rhythm .jl-fold-btn");
-  assert.equal((await state0()).rhythm, false, "one tap unfolds the section");
   await page.reload();
   await page.waitForFunction(() => typeof appReadyForSync !== "undefined" && appReadyForSync === true, null, { timeout: 10000 });
   await page.evaluate(() => { closeModal(); showView("viewToday"); });
-  assert.equal((await state0()).rhythm, false, "the choice is remembered after a restart");
+  s = await state0();
+  assert.equal(s.buttons + s.folded, 0, "still open after a restart");
   assert.deepEqual(page.errors, []);
   await ctx.close();
 });
 
-await test("«Твой вечер» днём свёрнут в одну строку и раскрывается нажатием; вечером раскрыт сам", async () => {
+await test("«Твой вечер» всегда раскрыт и без кнопки «развернуть»; утром блок называется «Твоё утро»", async () => {
   const real = () => Object.defineProperty(navigator, "webdriver", { get: () => false });
   const day = await device(makeCloud(), { clock: new Date("2026-10-15T10:40:00+05:00"), init: real });
   await day.page.evaluate(() => { closeModal(); showView("viewToday"); });
-  const folded = () => day.page.evaluate(() => document.getElementById("freePlan").classList.contains("jl-free-folded"));
-  assert.equal(await folded(), true, "in the daytime the evening plan is one line");
-  await day.page.evaluate(() => document.querySelector("#freePlan .jl-free-head").click());
-  assert.equal(await folded(), false, "a tap unfolds it");
-  assert.equal(await day.page.evaluate(() => document.querySelector("#freePlan .jl-free-head").getAttribute("aria-expanded")), "true");
+  assert.equal(await day.page.evaluate(() => document.getElementById("freePlan").classList.contains("jl-free-folded")), false, "the evening plan is open in the daytime too");
+  assert.equal(await day.page.evaluate(() => document.querySelector("#freePlan .jl-free-head").getAttribute("aria-expanded")), null, "no expand toggle");
   assert.deepEqual(day.page.errors, []);
   await day.ctx.close();
-  const eve = await device(makeCloud(), { clock: new Date("2026-10-15T19:05:00+05:00"), init: real });
-  await eve.page.evaluate(() => { closeModal(); showView("viewToday"); });
-  assert.equal(await eve.page.evaluate(() => document.getElementById("freePlan").classList.contains("jl-free-folded")), false, "in the evening it is open by itself");
-  await eve.ctx.close();
+  const night = await device(makeCloud(), { clock: new Date("2026-10-15T00:55:00+05:00"), init: real });
+  await night.page.evaluate(() => { closeModal(); showView("viewToday"); });
+  const head = await night.page.evaluate(() => (document.querySelector("#freePlan .jl-free-head b") || {}).textContent || "");
+  assert.ok(!/вечер/i.test(head), "at night the next free window is the morning, not «evening»: " + head);
+  await night.ctx.close();
 });
 
 await browser.close(); server.close();
