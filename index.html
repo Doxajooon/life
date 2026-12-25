@@ -3132,23 +3132,29 @@ html body .v-mtn{display:none!important}
 html:root:root:root:root:root:root[data-theme="dark"] .v-seg.chips button.active,html:root:root:root:root:root:root[data-theme="dark"] .mc-day.sel{background:#3f6ea6!important;border-color:#5b8cc4!important;color:#fff!important}
 html:root:root:root:root:root:root[data-theme="dark"] #bottomNav,html:root:root:root:root:root:root[data-theme="dark"] nav.bottom{background:#0f1b29!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html:root:root:root:root:root:root[data-theme="dark"] .card :is(h2,h3)>svg.ui-icon.jl-emo{width:37px!important;height:37px!important;padding:9px!important;box-sizing:border-box!important;border-radius:12px!important;flex:none}
-/* 75.64: ничего не вылезает за рамки на любом телефоне и при крупном шрифте */
-html body .distance-kpi .label{font-size:clamp(9px,2.7vw,11px)!important;letter-spacing:.02em!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.15}
-html body .ring-label,html body .ring-state{font-size:clamp(9px,2.7vw,11px)!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
-html body .jl-pill{padding-inline:clamp(8px,2.6vw,14px)!important;min-width:0}
-html body .card small{overflow-wrap:anywhere;min-width:0}
-html body .jl-habit-emo{overflow:hidden}
-html body #wkIncome,html body #wkExpense{font-size:clamp(12px,4.3vw,18px)!important;overflow-wrap:anywhere;min-width:0}
-html body .v-seg button{padding-inline:clamp(6px,2.4vw,12px)!important;min-width:0}
-html body .jl-pill{white-space:normal!important;line-height:1.15}
-html body .card small{font-size:clamp(9px,2.8vw,12px)}
-html body .value,html body .kpi b{overflow-wrap:anywhere;min-width:0}
-@media (max-width:380px){html body .jl-pill{font-size:12.5px!important;gap:5px!important;padding-inline:8px!important;letter-spacing:0!important}
-html body .jl-pill svg{width:15px!important;height:15px!important;flex:none}
-html body .card small{font-size:clamp(9px,2.5vw,11px)!important;letter-spacing:0!important}
-html body .v-kpi,html body .kpi{min-width:0}}
-@media (max-width:380px){html body #historyBtn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html body .card small,html body .v-kpi .label,html body .kpi .label{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+/* 75.65: подписи не рвутся посередине слова и ничего не вылезает при крупном шрифте Android */
+html:root:root:root:root:root:root .distance-kpi .label{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;font-size:11px!important;letter-spacing:.02em!important;white-space:normal!important;line-height:1.15!important}
+html:root:root:root:root:root:root .ring-label{font-size:11px!important;letter-spacing:0!important;white-space:nowrap!important}
+html:root:root:root:root:root:root .ring-state{font-size:11px!important;letter-spacing:0!important;white-space:normal!important;text-align:center;line-height:1.15!important}
+html:root:root:root:root:root:root .jl-pill{padding-inline:9px!important;gap:5px!important;min-width:0}
+html:root:root:root:root:root:root #qIncome,html:root:root:root:root:root:root #qExpense,html:root:root:root:root:root:root #qTransfer{font-size:13px!important;padding-inline:6px!important}
+html:root:root:root:root:root:root #historyBtn{font-size:12.5px!important;padding-inline:8px!important;gap:4px!important}
+html:root:root:root:root:root:root #historyBtn svg{width:14px!important;height:14px!important}
+html:root:root:root:root:root:root .card small{font-size:11px!important;letter-spacing:0!important;min-width:0}
+html:root:root:root:root:root:root .v-seg{gap:2px!important}
+html:root:root:root:root:root:root .v-seg button{font-size:13px!important;padding-inline:8px!important;min-width:0!important;flex:1 1 auto!important;white-space:nowrap!important}
+html:root:root:root:root:root:root .v-seg.chips{flex-wrap:wrap!important}
+html:root:root:root:root:root:root .value,html:root:root:root:root:root:root .kpi b{min-width:0}
+html:root:root:root:root:root:root .jl-habit-emo,html:root:root:root:root:root:root .source-ico{overflow:hidden}
+html:root:root:root:root:root:root .card :is(h2,h3):has(>svg.ui-icon.jl-emo){display:flex!important;align-items:center;gap:10px}
+html:root:root:root:root:root:root #wkIncome,html:root:root:root:root:root:root #wkExpense{font-size:clamp(12px,4.3vw,18px)!important;min-width:0}
+html:root:root:root:root:root:root #historyBtn{flex:none!important;white-space:nowrap!important;max-width:none!important;overflow:visible!important}
+html:root:root:root:root:root:root #historyBtn ~ *,html:root:root:root:root:root:root #historyBtn + *{min-width:0}
+html:root:root:root:root:root:root .card :is(h2,h3,.sub,.v-sub,p):not(button){min-width:0}
+html:root:root:root:root:root:root .ring-grid{gap:2px!important}
+html:root:root:root:root:root:root .ring-item{padding-inline:0!important;min-width:0}
+html:root:root:root:root:root:root .ring-label{letter-spacing:-.02em!important}
+html:root:root:root:root:root:root .ring-state{letter-spacing:-.02em!important}
 </style>
 
 
