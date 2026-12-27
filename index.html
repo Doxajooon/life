@@ -3155,6 +3155,16 @@ html:root:root:root:root:root:root .ring-grid{gap:2px!important}
 html:root:root:root:root:root:root .ring-item{padding-inline:0!important;min-width:0}
 html:root:root:root:root:root:root .ring-label{letter-spacing:-.02em!important}
 html:root:root:root:root:root:root .ring-state{letter-spacing:-.02em!important}
+/* 76.1: «Сегодня работаю» — часы работы на день, когда нет постоянного графика */
+html:root:root:root:root:root:root .jl-flex{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--text)}
+html:root:root:root:root:root:root .jl-flex[hidden]{display:none}
+html:root:root:root:root:root:root .jl-flex-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+html:root:root:root:root:root:root .jl-flex-h b{font-size:14px}
+html:root:root:root:root:root:root .jl-flex-h small{font-size:12px;color:var(--muted)}
+html:root:root:root:root:root:root .jl-flex-row{display:flex;gap:10px;flex-wrap:wrap}
+html:root:root:root:root:root:root .jl-flex-row label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+html:root:root:root:root:root:root .jl-flex-row input{min-width:0;width:128px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:15px}
+html:root:root:root:root:root:root .jl-flex-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 
 
@@ -3293,6 +3303,7 @@ html:root:root:root:root:root:root .ring-state{letter-spacing:-.02em!important}
 
   <div class="card jl-rhythm">
     <div class="row"><div><h2 class="v-title"><svg class="ui-icon jl-emo" aria-hidden="true"><use href="#i-calendar"></use></svg>Ритм дня</h2><div class="v-sub" id="rhythmSub">Твой день по этапам · напомню в начале и в конце</div></div><span class="jl-count" id="dayCompletion">0 / 3</span></div>
+    <div class="jl-flex" id="flexBar" hidden></div>
     <div class="jl-daystrip" id="dayStrip" aria-hidden="true"></div>
     <div class="timeline jl-rsteps" id="timeline"></div>
     <div class="jl-free" id="freePlan"></div>
@@ -4238,6 +4249,9 @@ function normalize(s){
   if('monthSum' in s.debts&&!(s.debts.monthSum&&typeof s.debts.monthSum==='object'&&/^\d{4}-\d{2}$/.test(String(s.debts.monthSum.month))&&typeof s.debts.monthSum.text==='string'))delete s.debts.monthSum;
   s.day=s.day&&Array.isArray(s.day.steps)?s.day:clone(DEFAULT.day);s.day.steps=s.day.steps.slice(0,3);while(s.day.steps.length<3)s.day.steps.push(clone(DEFAULT.day.steps[s.day.steps.length]));
   for(let i=0;i<s.day.steps.length;i++){const d=DEFAULT.day.steps[i];s.day.steps[i]=merge(s.day.steps[i],d);if(!Array.isArray(s.day.steps[i].details))s.day.steps[i].details=[]}
+  // 76.1: flexible work hours — flag + {YYYY-MM-DD:{a,b}} for the last 60 days
+  if('flex' in s.day&&s.day.flex!==true)delete s.day.flex;
+  if('flexDays' in s.day){const fd=s.day.flexDays,ok={};if(fd&&typeof fd==='object'&&!Array.isArray(fd)){for(const k of Object.keys(fd).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-60)){const v=fd[k],a=v&&_tmOK(v.a)?v.a:'',b=v&&_tmOK(v.b)?v.b:'';if(a||b)ok[k]={...(a?{a}:{}),...(b?{b}:{})}}}if(Object.keys(ok).length)s.day.flexDays=ok;else delete s.day.flexDays}
   // 74.2: the schedule by weekday — {"0".."6": {off:true} | {t:[[start,end]×3]}}; a day that is missing or wrong follows the usual times
   if('week' in s.day){const w=s.day.week,ok={};if(w&&typeof w==='object'&&!Array.isArray(w))for(const k of Object.keys(w)){const v=cleanWeekDay(w[k]);if(/^[0-6]$/.test(k)&&v)ok[k]=v}if(Object.keys(ok).length)s.day.week=ok;else delete s.day.week}
   s.goal=s.goal&&Array.isArray(s.goal.milestones)?s.goal:clone(DEFAULT.goal);s.goal.finance=merge(s.goal.finance||{},DEFAULT.goal.finance);s.goal.finance.targetAmount=Math.max(0,Number(s.goal.finance.targetAmount)||0);s.goal.finance.savedAmount=Math.max(0,Number(s.goal.finance.savedAmount)||0);s.goal.finance.manualSavedAmount=Math.max(0,Number(s.goal.finance.manualSavedAmount)||0);if(!('manualSavedAmount' in s.goal.finance))s.goal.finance.manualSavedAmount=s.goal.finance.savedAmount;s.goal.finance.targetDate=s.goal.finance.targetDate||'';s.goal.finance.startedAt=s.goal.finance.startedAt||'';s.goal.finance.completedAt=s.goal.finance.completedAt||'';s.goal.finance.contributions=Array.isArray(s.goal.finance.contributions)?s.goal.finance.contributions:[];if(s.goal.finance.contributions.length===0&&Number(s.goal.finance.manualSavedAmount||0)===0&&Number(s.goal.finance.savedAmount||0)>0)s.goal.finance.manualSavedAmount=Number(s.goal.finance.savedAmount||0);s.goal.milestones=s.goal.milestones.map((m,i)=>merge(m,DEFAULT.goal.milestones[i]||{id:uid(),title:`Этап ${i+1}`,done:false}));s.goal.milestones.forEach(m=>{if(m.autoOff!==true)delete m.autoOff});
@@ -4454,10 +4468,23 @@ function cleanWeekDay(v){if(!v||typeof v!=='object')return null;if(v.off===true)
 function weekPlan(d=new Date()){const dt=typeof d==='string'?new Date(d+'T12:00:00'):d;return state?.day?.week?.[String(dt.getDay())]||null}
 function dayOff(d=new Date()){return weekPlan(d)?.off===true}
 let _dsCache={};
+// 76.1: «нет постоянного графика» — часы работы на конкретную дату {a:начало,b:конец}; вечер и итог дня подстраиваются под них
+function flexOn(){return state?.day?.flex===true}
+function flexDay(d=new Date()){if(!flexOn())return null;const dt=typeof d==='string'?new Date(d+'T12:00:00'):d,f=state.day.flexDays?.[keyDay(dt)];return f&&typeof f==='object'&&(_tmOK(f.a)||_tmOK(f.b))?f:null}
+let _flexCache={};
+function flexAdjust(out,f){
+  const LIM=1439;let a=_tmOK(f.a)?timeToMin(f.a):timeToMin(out[0].time),b=_tmOK(f.b)?timeToMin(f.b):timeToMin(out[0].end);
+  a=clamp(a,0,1380);b=clamp(b,0,1410);
+  if(b<=a+30){if(_tmOK(f.b)&&!_tmOK(f.a))a=Math.max(0,b-480);else b=Math.min(1410,a+480)}
+  const e2=Math.max(timeToMin(out[1].end),Math.min(LIM,b+30)),s3=Math.max(timeToMin(out[2].time),e2),e3=Math.max(timeToMin(out[2].end),Math.min(LIM,s3+30));
+  return [{...out[0],time:fmtMin(a),end:fmtMin(b)},{...out[1],time:fmtMin(b),end:fmtMin(e2)},{...out[2],time:fmtMin(s3),end:fmtMin(e3)},...out.slice(3)];
+}
 function daySteps(d=new Date()){
-  const base=state?.day?.steps||[],p=weekPlan(d);if(!p||!p.t)return base;
-  const sig=JSON.stringify(p.t)+'|'+JSON.stringify(base);if(_dsCache.sig===sig)return _dsCache.out;
-  const out=base.map((s,i)=>p.t[i]?{...s,time:p.t[i][0],end:p.t[i][1]}:s);_dsCache={sig,out};return out;
+  const base=state?.day?.steps||[],p=weekPlan(d);let out=base;
+  if(p&&p.t){const sig=JSON.stringify(p.t)+'|'+JSON.stringify(base);if(_dsCache.sig===sig)out=_dsCache.out;else{out=base.map((s,i)=>p.t[i]?{...s,time:p.t[i][0],end:p.t[i][1]}:s);_dsCache={sig,out}}}
+  const f=flexDay(d);if(!f||out.length<3)return out;
+  const sig2=JSON.stringify(f)+'|'+JSON.stringify(out);if(_flexCache.sig===sig2)return _flexCache.out;
+  const r=flexAdjust(out,f);_flexCache={sig:sig2,out:r};return r;
 }
 function getStageInfo(){const m=nowMin();for(let i=0;i<daySteps().length;i++){const s=daySteps()[i],st=timeToMin(s.time),endRaw=timeToMin(s.end);let en=endRaw;if(en<=st)en=i<daySteps().length-1?timeToMin(daySteps()[i+1].time):1440;if(m>=st&&m<en)return {kind:'active',i,s,start:st,end:en,now:m,pct:clamp((m-st)/(en-st)*100,0,100)}}const next=daySteps().find(s=>timeToMin(s.time)>m);return next?{kind:'between',next,now:m,pct:0}:{kind:'after',now:m,pct:100}}
 // 375 hadiths of the Prophet ﷺ (Russian meaning, with the source): a new one every day, no repeat for more than a year
@@ -5091,6 +5118,7 @@ function scheduleNative(){
     const today=new Date();today.setHours(12,0,0,0);
     for(let n=0;n<(masks?7:1);n++){const d=new Date(today);d.setDate(today.getDate()+n);const wd=d.getDay(),steps=daySteps(d);if(masks&&dayOff(d))continue;
       for(let i=0;i<steps.length;i++){
+        if(flexOn()&&i<2)continue;
         const s=steps[i],previous=steps[i-1],r=stageReminderTexts(i);
         add(s.id,s.time,wd,r.start.title,r.start.body);
         if(preMinutes>0&&!(previous&&previous.end===s.time)){const pre=timeToMin(s.time)-preMinutes;if(pre>=0)add('pre_'+s.id,fmtMin(pre),wd,`Через ${preMinutes} мин: ${s.title}`,`Главное там: ${r.focus.main}. Закончи текущее и переходи.`)}
@@ -5166,6 +5194,7 @@ function runScheduler(){
   const autoDone=autoCompleteExpiredStages(),info=getStageInfo(),m=nowMin(),preMinutes=Math.max(0,Number(state.settings.preMinutes)||0);
   const once=(key,fn)=>{if(markSent(day,key))fn()};
   for(let i=0,off=dayOff();!off&&i<daySteps().length;i++){ // 74.2: a day off by the weekday schedule has no stage reminders
+    if(flexOn()&&i<2)continue;
     const s=daySteps()[i],next=daySteps()[i+1],previous=daySteps()[i-1],st=timeToMin(s.time),en=timeToMin(s.end),pre=st-preMinutes;
     // start: «Сейчас: этап. Главное: … До цели: …»; 10 minutes before the end: «Сделал главное?» with Да / Перенести
     if(isDue(m,st))once('s|'+day+'|'+s.id,()=>{const r=stageReminderTexts(i,day);notify(r.start.title,r.start.body,'tasks',{native:true})});
@@ -5237,7 +5266,7 @@ function disciplineNow(){const k=keyDay(),parts=[],st=daySteps(),rep=dayReport()
   if(dayClosed(state.reports?.[k],k))parts.push(1);
   return parts.length?Math.round(parts.reduce((a,b)=>a+b,0)/parts.length*100):0}
 function getLifePulse(){const day=scheduleDayMetrics(),rep=dayReport(),steps=daySteps(),done=steps.filter(s=>!!rep.steps?.[s.id]).length;return {day:Math.round(day.pct),goal:goalPulse(),finance:financePulse(),debt:debtPulse(),discipline:disciplineNow()}}
-function effectiveDayMode(){const dow=new Date().getDay();if(dow===0||dow===6)return 'rest';const k=keyDay();const income=(state.profits||[]).filter(x=>x.dateKey===k).reduce((s,x)=>s+Math.max(0,Number(x.amount)||0),0);if(income>0)return 'normal';const m=nowMin(),start=timeToMin(daySteps()?.[0]?.time||'08:30'),end=timeToMin(daySteps()?.[daySteps().length-1]?.end||'22:00');return m>=start&&m<end?'heavy':'normal'}
+function effectiveDayMode(){const dow=new Date().getDay();if(!flexOn()&&(dow===0||dow===6))return 'rest';const k=keyDay();const income=(state.profits||[]).filter(x=>x.dateKey===k).reduce((s,x)=>s+Math.max(0,Number(x.amount)||0),0);if(income>0)return 'normal';const m=nowMin(),start=timeToMin(daySteps()?.[0]?.time||'08:30'),end=timeToMin(daySteps()?.[daySteps().length-1]?.end||'22:00');return m>=start&&m<end?'heavy':'normal'}
 function applyAutoDayMode(){const d=dailyState(),mode=effectiveDayMode();if(d.mode!==mode){d.mode=mode;state.dayMode=mode;saveState()}return mode}
 function dayMood(){const mode=applyAutoDayMode(),income=(state.profits||[]).filter(x=>x.dateKey===keyDay()).reduce((s,x)=>s+Math.max(0,Number(x.amount)||0),0);return mode==='rest'?{emoji:'🏖️',label:'Выходной'}:income>0?{emoji:'😄',label:'Хороший день'}:mode==='heavy'?{emoji:'😔',label:'Тяжёлый день'}:{emoji:'🙂',label:'Обычный день'}}
 function renderLifePulse(){applyAutoDayMode();const p=getLifePulse();for(const [name,val] of Object.entries(p)){const cap=name.charAt(0).toUpperCase()+name.slice(1);setText('pulse'+cap,val+'%');setWidth('pulse'+cap+'Bar',val+'%')}const d=dailyState(),modeLabel={normal:'Нормальный день',heavy:'Тяжёлый день',rest:'Выходной'}[d.mode]||'Нормальный день',tips={normal:'Работа → личное время → итог. Держи одно главное действие.',heavy:'Минимум на сегодня: обязательное → один шаг по цели → итог → сон.',rest:'Выходной: восстановление, близкие и одно полезное действие без гонки.'};setText('pulseNote',`Режим: ${modeLabel}. ${tips[d.mode]||tips.normal}`);const mood=dayMood();setText('pulseNote',`Режим: ${modeLabel}. ${tips[d.mode]||tips.normal}`);setText('dayMoodEmoji',mood.emoji);setText('dayMoodLabel',mood.label);const mb=$('dayMoodBadge');if(mb)mb.className='day-mood '+(d.mode==='rest'?'rest':d.mode==='normal'?'good':'');const sel=$('dayMode');if(sel){sel.disabled=true;sel.value=d.mode}}
@@ -5442,7 +5471,21 @@ function renderNowFocus(info=getStageInfo()){
   el.querySelectorAll('[data-stage-main]').forEach(b=>b.onclick=()=>toggleStageMain(b.dataset.stageMain));
 }
 function toggleStageMain(sid){const on=!dailyState().stageDone?.[sid];stageMainDone(sid,on);saveState();renderToday();if(on){haptic(16);toast('Главное этапа сделано ✅','Ещё шаг к цели «'+(state.goal?.title||'')+'»')}}
+function flexSet(patch){const k=keyDay(),fd=state.day.flexDays&&typeof state.day.flexDays==='object'?state.day.flexDays:(state.day.flexDays={}),nx={...(fd[k]||{}),...patch};for(const x of ['a','b'])if(!_tmOK(nx[x]))delete nx[x];if(nx.a||nx.b)fd[k]=nx;else delete fd[k];saveState();scheduleNative();renderAll()}
+function renderFlexBar(){
+  const box=$('flexBar');if(!box)return;
+  if(!flexOn()){if(!box.hidden){box.hidden=true;box.innerHTML='';delete box.dataset.sig}return}
+  const f=state.day.flexDays?.[keyDay()]||{},w=daySteps()[0],sig=JSON.stringify([f.a||'',f.b||'',w?.time,w?.end]);
+  if(box.dataset.sig===sig&&!box.hidden)return;
+  box.dataset.sig=sig;box.hidden=false;
+  box.innerHTML=`<div class="jl-flex-h"><b>Сегодня работаю</b><small>${f.a||f.b?'часы на сегодня':'не задано — нажми «Начал»'}</small></div><div class="jl-flex-row"><label><span>с</span><input id="flexA" type="time" value="${esc(f.a||w?.time||'')}"></label><label><span>до</span><input id="flexB" type="time" value="${esc(f.b||w?.end||'')}"></label></div><div class="jl-flex-acts"><button class="jl-pill" type="button" data-flex="start">▶️ Начал сейчас</button><button class="jl-pill" type="button" data-flex="end">⏹ Закончил сейчас</button></div>`;
+}
+(function(){const box=document.getElementById('flexBar');if(!box)return;
+  box.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='flexA')flexSet({a:t.value});else if(t&&t.id==='flexB')flexSet({b:t.value})});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-flex]');if(!b)return;const now=fmtMin(Math.floor(nowMin()));flexSet(b.dataset.flex==='start'?{a:now}:{b:now})});
+})();
 function renderRhythm(info=getStageInfo()){
+  renderFlexBar();
   const box=$('timeline');if(!box)return;const steps=daySteps(),rep=dayReport(),now=Math.floor(nowMin()),dd=dailyState(),fw=freePlanStage();
   const same=(x,y)=>{const n=v=>String(v||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();const a=n(x),b=n(y);return !!a&&!!b&&(a===b||a.startsWith(b)||b.startsWith(a)||a.split(' ').slice(0,2).join(' ')===b.split(' ').slice(0,2).join(' '))};
   const rows=steps.map((s,i)=>{const a=timeToMin(s.time),b=timeToMin(s.end),expired=now>=b,done=!!rep.steps[s.id]||expired,current=!done&&info.kind==='active'&&info.i===i;
@@ -6238,9 +6281,10 @@ function openWeekSchedule(){
 function openSettings(){
   const steps=state.day.steps;const stepDraft=Array.isArray(state.drafts?.settingsSteps)?state.drafts.settingsSteps:steps;
   const stepFields=steps.map((st,i)=>{const src=stepDraft[i]||st;return `<div class="card" style="padding:12px"><div class="row"><strong><svg class="ui-icon" style="width:14px;height:14px;vertical-align:-2px;color:var(--blue)"><use href="#i-arrow-right"></use></svg> Этап ${i+1}</strong><span class="small muted">в расписании</span></div><div class="grid g2" style="margin-top:9px"><div class="field"><label>Название</label><input id="dsTitle${i}" value="${esc(src.title)}"></div><div class="field"><label>Время начала / окончания</label><div class="grid g2"><input id="dsTime${i}" type="time" value="${esc(src.time)}" aria-label="Начало этапа ${i+1}"><input id="dsEnd${i}" type="time" value="${esc(src.end)}" aria-label="Окончание этапа ${i+1}"></div></div></div><div class="field" style="margin-top:9px"><label>Описание</label><input id="dsText${i}" value="${esc(src.text)}"></div><div class="field" style="margin-top:9px"><label>Важные занятия, по одному в строке</label><textarea id="dsDetails${i}" placeholder="Например: начать с главного\nзакрыть начатое">${esc((src.details||[]).join('\n'))}</textarea></div></div>`}).join('');
-  openModal(`<div class="close-row"><div><div class="eyebrow cell-head"><span class="section-title-icon"><svg class="ui-icon"><use href="#i-settings"></use></svg></span>Система</div><h2>Расширенные настройки</h2></div><button class="btn small" id="closeModalBtn"><svg class="ui-icon"><use href="#i-check"></use></svg> Закрыть</button></div><div class="stack" style="margin-top:12px"><div class="field"><label>Валюта</label><input id="setCurrency" value="${esc(state.profile.currency)}"></div><div class="field"><label>Сколько денег на руках (касса)</label><input id="setOpeningBalance" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(state.wallet?.openingBalance||0)}"></div><div class="field"><label>Напоминать до начала этапа, минут</label><input id="setPre" type="number" min="0" max="60" inputmode="numeric" value="${esc(state.settings.preMinutes)}"></div><label class="v-row" style="border:0;padding:6px 0;display:flex;justify-content:space-between;gap:12px"><span class="v-row-main"><b>AI-анализ</b><small>Только по твоей команде</small></span><span class="v-switch"><input type="checkbox" id="setAiEnabled" ${state.ai.enabled!==false?'checked':''}><i></i></span></label></div><div class="section"><div class="eyebrow cell-head"><span class="section-title-icon"><svg class="ui-icon"><use href="#i-clock"></use></svg></span>Расписание</div><h2 style="margin-top:4px">Мой обычный день — 3 этапа</h2><div class="stack" style="margin-top:10px">${stepFields}</div><button class="btn primary" id="saveDayBtn" style="margin-top:10px"><svg class="ui-icon"><use href="#i-check"></use></svg> Сохранить расписание</button></div><div class="section"><div class="eyebrow">Копия данных в файл</div><div class="grid g2" style="margin-top:8px"><button class="btn" id="exportBtn"><svg class="ui-icon"><use href="#i-report"></use></svg> Скачать файл</button><label class="btn" style="display:grid;place-items:center">Загрузить файл<input id="importInput" type="file" accept="application/json" hidden></label></div></div>`);
+  openModal(`<div class="close-row"><div><div class="eyebrow cell-head"><span class="section-title-icon"><svg class="ui-icon"><use href="#i-settings"></use></svg></span>Система</div><h2>Расширенные настройки</h2></div><button class="btn small" id="closeModalBtn"><svg class="ui-icon"><use href="#i-check"></use></svg> Закрыть</button></div><div class="stack" style="margin-top:12px"><div class="field"><label>Валюта</label><input id="setCurrency" value="${esc(state.profile.currency)}"></div><div class="field"><label>Сколько денег на руках (касса)</label><input id="setOpeningBalance" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(state.wallet?.openingBalance||0)}"></div><div class="field"><label>Напоминать до начала этапа, минут</label><input id="setPre" type="number" min="0" max="60" inputmode="numeric" value="${esc(state.settings.preMinutes)}"></div><label class="v-row" style="border:0;padding:6px 0;display:flex;justify-content:space-between;gap:12px"><span class="v-row-main"><b>AI-анализ</b><small>Только по твоей команде</small></span><span class="v-switch"><input type="checkbox" id="setAiEnabled" ${state.ai.enabled!==false?'checked':''}><i></i></span></label></div><div class="section"><div class="eyebrow cell-head"><span class="section-title-icon"><svg class="ui-icon"><use href="#i-clock"></use></svg></span>Расписание</div><h2 style="margin-top:4px">Мой обычный день — 3 этапа</h2><label class="v-row" style="border:0;padding:6px 0;display:flex;justify-content:space-between;gap:12px"><span class="v-row-main"><b>Нет постоянного графика</b><small>Работаю в разное время: часы работы на сегодня задаю на экране «Сегодня», выходных нет, о смене не напоминать</small></span><span class="v-switch"><input type="checkbox" id="setFlex" ${state.day.flex===true?'checked':''}><i></i></span></label><div class="stack" style="margin-top:10px">${stepFields}</div><button class="btn primary" id="saveDayBtn" style="margin-top:10px"><svg class="ui-icon"><use href="#i-check"></use></svg> Сохранить расписание</button></div><div class="section"><div class="eyebrow">Копия данных в файл</div><div class="grid g2" style="margin-top:8px"><button class="btn" id="exportBtn"><svg class="ui-icon"><use href="#i-report"></use></svg> Скачать файл</button><label class="btn" style="display:grid;place-items:center">Загрузить файл<input id="importInput" type="file" accept="application/json" hidden></label></div></div>`);
   $('exportBtn').onclick=exportJSON;$('importInput').onchange=importJSON;
   $('closeModalBtn').onclick=closeModal;refreshAIHealth();$('setCurrency').addEventListener('input',()=>{state.profile.currency=$('setCurrency').value||'сомони';saveState();renderAll()});$('setOpeningBalance').addEventListener('input',()=>{state.wallet.openingBalance=Math.max(0,Number($('setOpeningBalance').value)||0);saveState();renderAll()});$('setPre').addEventListener('input',()=>{state.settings.preMinutes=clamp(Number($('setPre').value)||0,0,60);saveState();scheduleNative()});
+  $('setFlex').addEventListener('change',()=>{if($('setFlex').checked)state.day.flex=true;else delete state.day.flex;saveState();scheduleNative();renderAll()});
   $('setAiEnabled').addEventListener('change',()=>{state.ai.enabled=$('setAiEnabled').checked;saveState();updateAISettingsState();refreshAIHealth(true)});updateAISettingsState();refreshAIHealth();
   const readStepDraft=()=>steps.map((st,i)=>({id:st.id,title:$('dsTitle'+i).value,text:$('dsText'+i).value,time:$('dsTime'+i).value,end:$('dsEnd'+i).value,details:$('dsDetails'+i).value.split(/\n+/).map(x=>x.trim()).filter(Boolean)}));
   const autoSchedule=()=>{const d=readStepDraft();state.drafts.settingsSteps=d;const probe={...state,day:{...state.day,steps:d}};const prev=state;state=probe;const err=validateDaySteps();state=prev;if(err){saveState();return}state.day.steps=d;delete state.drafts.settingsSteps;saveState();scheduleNative();renderAll()};
