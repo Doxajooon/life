@@ -3020,6 +3020,28 @@ await test("«Твой вечер» всегда раскрыт и без кно
   await night.ctx.close();
 });
 
+await test("Нет постоянного графика: часы работы на сегодня задаются вручную, суббота не выходной, о смене не напоминает", async () => {
+  const real = () => Object.defineProperty(navigator, "webdriver", { get: () => false });
+  const { ctx, page } = await device(makeCloud(), { clock: new Date("2026-12-26T14:00:00+05:00"), init: real });
+  const r = await page.evaluate(() => {
+    closeModal(); showView("viewToday");
+    const before = { mode: effectiveDayMode(), bar: !document.getElementById("flexBar").hidden };
+    state.day.flex = true; state.day.flexDays = { [keyDay()]: { a: "11:00", b: "20:30" } }; saveState(); renderAll();
+    const s = daySteps();
+    return { before, mode: effectiveDayMode(), work: s[0].time + "-" + s[0].end, eve: s[1].time + "-" + s[1].end, close: s[2].time + "-" + s[2].end,
+      bar: !document.getElementById("flexBar").hidden, a: document.getElementById("flexA").value, b: document.getElementById("flexB").value, kept: JSON.stringify(state.day.flexDays) };
+  });
+  assert.equal(r.before.mode, "rest", "a Saturday is a day off while the schedule is fixed");
+  assert.equal(r.before.bar, false, "no working-hours bar while the schedule is fixed");
+  assert.notEqual(r.mode, "rest", "no fixed schedule: Saturday is a working day");
+  assert.equal(r.work, "11:00-20:30"); assert.equal(r.eve, "20:30-21:30"); assert.equal(r.close, "21:30-22:00");
+  assert.ok(r.bar, "the working-hours bar is visible"); assert.equal(r.a, "11:00"); assert.equal(r.b, "20:30");
+  const quiet = await page.evaluate(() => { window.__n = []; window.notify = (t) => window.__n.push(t); window.markSent = () => true; window.nowMin = () => 540; runScheduler(); return window.__n.length; });
+  assert.equal(quiet, 0, "no work-stage reminder at a made-up time");
+  assert.deepEqual(page.errors, []);
+  await ctx.close();
+});
+
 await browser.close(); server.close();
 console.log(`\n${results.length - failed}/${results.length} passed`);
 process.exit(failed ? 1 : 0);
