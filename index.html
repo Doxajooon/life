@@ -2461,7 +2461,7 @@ html body .jl-salary>span{flex:1 1 100%}
 html body .jl-salary>.btn{flex:1 1 100%;min-height:44px;justify-content:center}
 
 /* 75.50 «Terminal Pro»: тёмная тема — чёрный фон с едва заметной сеткой, тонкие рамки, зелёный акцент, цифры моноширинные. Светлая тема не тронута. */
-html:root:root:root[data-theme="dark"]{--bg:#0e1a27;--panel:#1a2a3c;--soft:#142235;--line:#2a3d55;--text:#e3ebf3;--muted:#93a4b7;--blue:#5cc29a;--blue-dark:#9bd9bf;--blue-soft:#0c2a20;--green:#5cc29a;--green-soft:#0c2a20;--radius:10px;--r:10px;--tp-acc:#5cc29a;--tp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+html:root:root:root[data-theme="dark"]{--bg:#0e1a27;--panel:#1a2a3c;--soft:#142235;--line:#2a3d55;--text:#e3ebf3;--muted:#93a4b7;--blue:#5cc29a;--blue-dark:#9bd9bf;--blue-soft:#0c2a20;--green:#5cc29a;--green-soft:#0c2a20;--radius:10px;--r:10px;--tp-acc:#5cc29a;--tp-mono:'Manrope',system-ui,sans-serif}
 html:root:root:root[data-theme="dark"] body{background:#0e1a27!important}
 html:root:root:root[data-theme="dark"] .jl-sky.jl-sky{background:#0e1a27!important;background-image:linear-gradient(rgba(92,194,154,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(92,194,154,.045) 1px,transparent 1px)!important;background-size:28px 28px!important}
 html:root:root:root[data-theme="dark"] .jl-sky.jl-sky i,html:root:root:root[data-theme="dark"] .jl-sky.jl-sky::before,html:root:root:root[data-theme="dark"] .jl-sky.jl-sky::after{display:none!important}
@@ -2490,7 +2490,7 @@ html:root:root:root[data-theme="dark"] .jl-pill.gold svg,html:root:root:root[dat
 html:root:root:root[data-theme="dark"] .jl-pill{border-radius:8px!important}
 
 /* 75.51 «Terminal Pro» — светлая тема: светлая бумага с тонкой сеткой, белые карточки с рамкой 1 px, зелёный акцент; «окна» (часы, цитата, намаз, неделя, цель) остаются тёмными, как терминал на светлом столе. */
-html:root:root:root[data-theme="light"]{--bg:#f3f6f4;--panel:#ffffff;--soft:#f6f9f7;--line:#d3ddd7;--text:#0d1a13;--muted:#4a5d52;--blue:#09784b;--blue-dark:#08683f;--blue-soft:#e3f5ec;--green:#09784b;--green-soft:#e3f5ec;--radius:10px;--r:10px;--tp-acc:#09784b;--tp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+html:root:root:root[data-theme="light"]{--bg:#f3f6f4;--panel:#ffffff;--soft:#f6f9f7;--line:#d3ddd7;--text:#0d1a13;--muted:#4a5d52;--blue:#09784b;--blue-dark:#08683f;--blue-soft:#e3f5ec;--green:#09784b;--green-soft:#e3f5ec;--radius:10px;--r:10px;--tp-acc:#09784b;--tp-mono:'Manrope',system-ui,sans-serif}
 html:root:root:root[data-theme="light"] body{background:#f3f6f4!important}
 html:root:root:root[data-theme="light"] .jl-sky.jl-sky{background:#f3f6f4!important;background-image:linear-gradient(rgba(9,120,75,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(9,120,75,.07) 1px,transparent 1px)!important;background-size:28px 28px!important}
 html:root:root:root[data-theme="light"] .jl-sky.jl-sky i,html:root:root:root[data-theme="light"] .jl-sky.jl-sky::before,html:root:root:root[data-theme="light"] .jl-sky.jl-sky::after{display:none!important}
@@ -4325,7 +4325,7 @@ function appConfirm(message,opts={}){
 let _fabDodgeRaf=0;
 function fabDodge(){_fabDodgeRaf=0;const f=$('quickAddBtn');if(!f)return;const r=f.getBoundingClientRect();let hit=false;
   if(r.width&&!document.body.classList.contains('modal-open')){const xs=[r.left+8,r.left+r.width/2,r.right-8],ys=[r.top+8,r.top+r.height/2,r.bottom-8];
-    scan:for(const y of ys)for(const x of xs)for(const el of document.elementsFromPoint(x,y)){if(el===f||f.contains(el)||el.closest('nav,header,#modalBack,.modal,#toast'))continue;const t=el.closest('button,a[href],input,select,textarea,label,[role=button]');if(t){const q=t.getBoundingClientRect();if(q.width<=80&&q.height<=80){hit=true;break scan}}}}
+    scan:for(const y of ys)for(const x of xs)for(const el of document.elementsFromPoint(x,y)){if(el===f||f.contains(el)||el.closest('nav,header,#modalBack,.modal,#toast'))continue;const t=el.closest('button,a[href],input,select,textarea,label,[role=button]');if(t){const q=t.getBoundingClientRect();if(q.width<=200&&q.height<=80){hit=true;break scan}}}}
   f.classList.toggle('jl-fab-dodge',hit)}
 function fabDodgeSoon(){if(!_fabDodgeRaf)_fabDodgeRaf=requestAnimationFrame(fabDodge)}
 addEventListener('scroll',fabDodgeSoon,{passive:true});addEventListener('resize',fabDodgeSoon);document.addEventListener('click',()=>setTimeout(fabDodgeSoon,90),true);setInterval(fabDodgeSoon,1500);
@@ -5423,7 +5423,7 @@ function renderControlDashboard(){
   const debt=debtTotal(),monthIncome=monthSum(state.profits||[]),monthNet=monthIncome-monthSum(state.expenses||[]);
   const payment=Math.max(0,Number(state.debts?.monthlyPayment)||0),paymentShare=monthIncome>0?Math.round(payment/monthIncome*100):0;
   setText('dashDebtMeta',debtFreeLine());
-  const pressure=payment>0&&monthIncome>0?'Платёж составляет около '+paymentShare+'% месячного дохода. Чистый результат месяца: '+fmtMoney(monthNet)+'.':debt>0?'Обязательства: '+fmtMoney(debt)+'. Зафиксируй обязательный платёж, чтобы система могла контролировать нагрузку.':'Обязательства не заданы.';
+  const pressure=payment>0&&monthIncome>0?'Платёж составляет около '+paymentShare+'% месячного дохода. Чистый результат месяца: '+fmtMoney(monthNet)+'.':payment>0&&debt>0?'Обязательства: '+fmtMoney(debt)+'. Платёж в месяц: '+fmtMoney(payment)+'. Запиши доход, чтобы увидеть долю платежа.':debt>0?'Обязательства: '+fmtMoney(debt)+'. Зафиксируй обязательный платёж, чтобы система могла контролировать нагрузку.':'Обязательства не заданы.';
   setText('dashFinancialTitle',debt>0?'Финансовая нагрузка':'Финансовый резерв');
   setText('dashFinancialText',pressure);
 }
@@ -5672,7 +5672,7 @@ function renderGoalAI(){
   if(!plan){textOf(stateEl).v='AI-план ещё не сформирован — он построится сам, когда ты в сети.';textOf(summary).v='AI покажет: что уже достигнуто, что уже есть и что конкретно делать дальше.';painter(list).html='';return}
   if(plan.goalKey!==key){textOf(stateEl).v='Цель изменена — нужен новый AI-план.';textOf(summary).v='Сохрани новую формулировку цели и обнови AI.';painter(list).html='';return}
   textOf(stateEl).v=plan.at?'Обновлено '+fmtDateTime(new Date(plan.at)):'AI-план готов';const _re=plan.raw?parseGoalAI(plan.raw):null,_sum=_re?_re.summary:plan.summary,_acts=_re?_re.actions:plan.actions;textOf(summary).v=_sum||'';
-  painter(list).html=(Array.isArray(_acts)?_acts:[]).map((x,i)=>'<div class="goal-ai-item"><div><span class="goal-ai-badge">'+esc(x.priority||('P'+(i+1)))+'</span> '+esc(x.action||'Действие')+'</div><div>'+esc(x.deadline||'Срок не указан')+' · '+esc(x.result||'Измеримый результат не указан')+'</div></div>').join('')||(_sum?'<div class="empty">В ответе нет списка шагов. Нажми «Обновить AI», чтобы получить конкретные действия.</div>':'<div class="empty">AI не вернул структурированный план. Нажми «Обновить AI».</div>');
+  painter(list).html=(Array.isArray(_acts)?_acts:[]).map((x,i)=>'<div class="goal-ai-item"><div><span class="goal-ai-badge">'+esc(x.priority||('P'+(i+1)))+'</span> '+esc(x.action||'Действие')+'</div><div>'+esc(x.deadline||'Срок не указан')+((d=>d&&new Date(+d[3],d[2]-1,+d[1],23,59,59)<new Date()?' (срок прошёл)':'')(String(x.deadline||'').match(/(\d{2})\.(\d{2})\.(\d{4})/)))+' · '+esc(x.result||'Измеримый результат не указан')+'</div></div>').join('')||(_sum?'<div class="empty">В ответе нет списка шагов. Нажми «Обновить AI», чтобы получить конкретные действия.</div>':'<div class="empty">AI не вернул структурированный план. Нажми «Обновить AI».</div>');
 }
 function aiClean(t){return String(t||'').replace(/\*\*|__|`/g,'').replace(/^[ \t]*#{1,4}[ \t]*/gm,'').replace(/^[ \t]*[-*•][ \t]+/gm,'• ').replace(/[ \t]+$/gm,'')}
 function parseGoalAI(text){
