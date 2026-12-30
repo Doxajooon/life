@@ -3187,6 +3187,7 @@ html body nav button.active{color:#c9a45c!important;border-color:#c9a45c!importa
 html:root:root:root[data-theme] .view .v-kpi4 .v-kpi:nth-child(n){background:var(--soft)!important;border-color:var(--line)!important}
 html:root:root:root[data-theme] .view .v-kpi4 .v-kpi:nth-child(n) span i{filter:grayscale(1) sepia(.75) saturate(1.5) brightness(.95);box-shadow:none!important}
 html:root:root:root[data-theme] .view .v-kpi4 .v-kpi:nth-child(n)::after{display:none!important}
+.jl-quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.jl-quick .btn{min-height:44px}
 </style>
 
 
@@ -6534,7 +6535,7 @@ function renderWeek(){
   setText('wkDays',st.closed+' / 7');setText('wkIncome',(st.inc?'+':'')+fmtNum(st.inc));setText('wkExpense',(st.out?'−':'')+fmtNum(st.out));debtPayLine('wkDebtPay',st.debt);
   card.classList.toggle('sunday',sunday&&!cur);
   setText('wkWhen',cur?'готов · '+new Date(cur.at).toLocaleDateString('ru-RU',{weekday:'long'}):sunday?'сегодня воскресенье':'по воскресеньям');
-  const box=$('wkText'),html=cur?weekTextHtml(cur.text):'';if(box&&box.dataset.sig!==String(cur?.at||'')){box.innerHTML=html;box.dataset.sig=String(cur?.at||'')}
+  const box=$('wkText'),html=cur?weekTextHtml(cur.text)+'<div class="notice-time">Разбор написан '+esc(fmtDateTime(new Date(cur.at)))+'. Точные цифры — в плитках выше.</div>':'';if(box&&box.dataset.sig!==String(cur?.at||'')){box.innerHTML=html;box.dataset.sig=String(cur?.at||'')}
   if(!cur&&box&&!box.innerHTML)box.textContent='';
   setText('wkRunLabel',cur?'Обновить разбор':sunday?'Получить разбор недели':'Получить разбор сейчас');
 }
@@ -6634,7 +6635,7 @@ function salaryPaid(month){
   toast('Отложено на «'+t.name+'» — '+fmtMoney(t.amount),n>0?'Свобода ближе на '+n+' '+plural(n,'день','дня','дней'):'Платёж записан');haptic(16);return true;
 }
 function renderSalaryAsk(){
-  const el=$('todaySalary');if(!el)return;const month=keyDay().slice(0,7),t=salaryDebt(),show=!!t&&state.debts?.salaryAsk===month&&state.debts?.salaryDone!==month;
+  const el=$('todaySalary');if(!el)return;const month=keyDay().slice(0,7),t=salaryDebt(),show=!!t&&state.debts?.salaryAsk===month&&state.debts?.salaryDone!==month&&(state.profits||[]).some(x=>String(x.dateKey||'').startsWith(month)&&Number(x.amount)>0);
   if(el.hidden!==!show)el.hidden=!show;if(show)textOf($('todaySalaryText')).v='Пришла зарплата? '+salaryAskText(t);
 }
 function checkSalaryDay(now=new Date()){
@@ -7808,6 +7809,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card)history.back()
 ;(()=>{const b=document.getElementById('focusBtn'),t=document.getElementById('focusTime');let id=0,end=0;
 const stop=(txt)=>{clearInterval(id);id=0;t.textContent=txt;b.textContent='Начать'};
 b.addEventListener('click',()=>{if(id)return stop('25:00');end=Date.now()+1500000;b.textContent='Остановить';const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(!n){navigator.vibrate?.([200,100,200]);return stop('Готово')}t.textContent=String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};id=setInterval(tick,500);tick()})})();
+
+;(()=>{const v=document.getElementById('viewToday');if(!v)return;const row=document.createElement('div');row.className='jl-quick';
+const mk=(label,get,set)=>{const b=document.createElement('button');b.type='button';b.className='btn small';const paint=()=>{const on=get();b.textContent=label+(on?': вкл':': выкл');b.setAttribute('aria-pressed',on)};
+b.addEventListener('click',()=>{set(!get());saveState();scheduleNativeTasks();renderAll();paint()});paint();document.addEventListener('click',()=>setTimeout(paint,60));row.appendChild(b)};
+mk('Коротко',()=>state.settings?.briefToday===true,on=>{state.settings.briefToday=on;applyBrief()});
+mk('Гибкий график',()=>state.day?.flex===true,on=>{state.day.flex=on});v.prepend(row)})();
 </script>
 </body>
 </html>
