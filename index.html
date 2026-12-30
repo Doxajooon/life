@@ -3165,17 +3165,6 @@ html:root:root:root:root:root:root .jl-flex-row{display:flex;gap:10px;flex-wrap:
 html:root:root:root:root:root:root .jl-flex-row label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 html:root:root:root:root:root:root .jl-flex-row input{min-width:0;width:128px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:15px}
 html:root:root:root:root:root:root .jl-flex-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-
-/* 75.57: один стиль, без тяжёлых эффектов, разделы открываются по заголовку */
-*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-*:not([class*=spin]):not([class*=load]),*::before,*::after{animation-iteration-count:1!important}
-html body .view .card,html body #viewToday>.card{--sec:#c9a45c!important;--chip:#c9a45c!important;background:var(--panel)!important;border-color:var(--line)!important;box-shadow:none!important}
-html body .view .card::before,html body .view .card::after{display:none!important}
-
-.view .card h2::after{content:"›";margin-left:8px;opacity:.55}
-html body .view .card.jl-full{position:fixed!important;inset:0;z-index:40;margin:0!important;background:linear-gradient(var(--panel),var(--panel)) var(--bg,#0f1722)!important;background-color:var(--bg,#0f1722)!important;border-radius:0!important;overflow:auto;overscroll-behavior:contain;padding-top:calc(64px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important;animation:jlIn .18s ease-out}
-.jl-back{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:41;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
-@keyframes jlIn{from{opacity:0}to{opacity:1}}
 </style>
 
 
@@ -5239,7 +5228,7 @@ document.addEventListener('visibilitychange',()=>document.documentElement.classL
  // the Windows host calls this even when the window is hidden
 // the clock: thin hours and minutes, small seconds; only the parts that change are touched (no flicker)
 function paintClock(d=new Date()){const el=$('clock');if(!el)return;const p=n=>String(n).padStart(2,'0');if(!el.querySelector('.ck-h')){el.innerHTML='<span class="ck-h"></span><span class="ck-colon" aria-hidden="true">:</span><span class="ck-m"></span><span class="ck-s"></span>';el.setAttribute('role','timer');}const set=(c,v)=>{const x=el.querySelector(c);if(x.textContent!==v)x.textContent=v};set('.ck-h',p(d.getHours()));set('.ck-m',p(d.getMinutes()));set('.ck-s',p(d.getSeconds()));const label=p(d.getHours())+':'+p(d.getMinutes());if(el.getAttribute('aria-label')!==label)el.setAttribute('aria-label',label)}
-function renderClock(info=getStageInfo()){paintClock();setText('clockState',info.kind==='active'?`${info.s.time}–${info.s.end}`:info.kind==='between'?(info.now<timeToMin(daySteps()[0].time)?'До начала дня':'перерыв между этапами'):'день завершён')}
+function renderClock(info=getStageInfo()){paintClock();setText('clockState',info.kind==='active'?`${info.s.time}–${info.s.end}`:info.kind==='between'?'перерыв между этапами':'день завершён')}
 function renderStagePercents(info=getStageInfo()){
   const now=nowMin();
   daySteps().forEach((s,i)=>{
@@ -5250,7 +5239,7 @@ function renderStagePercents(info=getStageInfo()){
     el.textContent=done?'100% завершено':(info.kind==='active'&&info.i===i?`${pct}% времени прошло`:now>=en?'100% завершено':'0% времени прошло');
   });
 }
-function renderAuto(info=getStageInfo()){let action,meta,status,pct=info.kind==='active'?info.pct:info.kind==='after'?100:0;if(info.kind==='active'){const details=info.s.details||[];action=`${stageEmoji(info.s,info.i)} ${info.s.title}`;meta=`${info.s.time}–${info.s.end} · этап ${info.i+1} из ${daySteps().length}`;status='СЕЙЧАС';const remain=Math.max(0,info.end-info.now);setText('currentProgressText',`${Math.round(info.pct)}% этапа · осталось ${fmtDuration(remain)}`);const cur=$('currentDetails');if(cur&&cur.innerHTML!=='')cur.innerHTML=''}else if(info.kind==='between'){action=`☕ Перерыв · дальше ${info.next.title}`;meta=`Следующий этап в ${info.next.time} · можно спокойно завершить текущее`;status='ПЕРЕХОД';const remain=Math.max(0,timeToMin(info.next.time)-info.now);setText('currentProgressText',`До следующего этапа · ${fmtDuration(remain)}`);setText('currentDetails','');;if(info.now<timeToMin(daySteps()[0].time)){action='🌅 До начала дня';status='ДО НАЧАЛА ДНЯ'}}else{action='🌙 Отдых и сон';meta='Основные этапы дня завершены';status='ЗАКРЫТО';setText('currentProgressText','День завершён · 100% этапов по расписанию');const cur=$('currentDetails');if(cur&&cur.innerHTML!=='')cur.innerHTML=''}$('currentAction').textContent!==action&&setText('currentAction',action);setText('currentWindow',meta);setText('currentStatus',status);setWidth('autoProgress',pct+'%');{const rg=$('nowRingFg'),rp=Math.max(0,Math.min(100,Math.round(pct)));if(rg)rg.style.strokeDasharray=rp+' 100';setText('nowRingPct',rp+'%')}const future=daySteps().map((s,i)=>({s,i})).filter(x=>timeToMin(x.s.time)>nowMin());setText('nextAlertText',future[0]?`Далее: ${future[0].s.time} · ${future[0].s.title}`:'Дальше нет — отдых');renderStagePercents(info);renderNowFocus(info)}
+function renderAuto(info=getStageInfo()){let action,meta,status,pct=info.kind==='active'?info.pct:info.kind==='after'?100:0;if(info.kind==='active'){const details=info.s.details||[];action=`${stageEmoji(info.s,info.i)} ${info.s.title}`;meta=`${info.s.time}–${info.s.end} · этап ${info.i+1} из ${daySteps().length}`;status='СЕЙЧАС';const remain=Math.max(0,info.end-info.now);setText('currentProgressText',`${Math.round(info.pct)}% этапа · осталось ${fmtDuration(remain)}`);const cur=$('currentDetails');if(cur&&cur.innerHTML!=='')cur.innerHTML=''}else if(info.kind==='between'){action=`☕ Перерыв · дальше ${info.next.title}`;meta=`Следующий этап в ${info.next.time} · можно спокойно завершить текущее`;status='ПЕРЕХОД';const remain=Math.max(0,timeToMin(info.next.time)-info.now);setText('currentProgressText',`До следующего этапа · ${fmtDuration(remain)}`);setText('currentDetails','');}else{action='🌙 Отдых и сон';meta='Основные этапы дня завершены';status='ЗАКРЫТО';setText('currentProgressText','День завершён · 100% этапов по расписанию');const cur=$('currentDetails');if(cur&&cur.innerHTML!=='')cur.innerHTML=''}$('currentAction').textContent!==action&&setText('currentAction',action);setText('currentWindow',meta);setText('currentStatus',status);setWidth('autoProgress',pct+'%');{const rg=$('nowRingFg'),rp=Math.max(0,Math.min(100,Math.round(pct)));if(rg)rg.style.strokeDasharray=rp+' 100';setText('nowRingPct',rp+'%')}const future=daySteps().map((s,i)=>({s,i})).filter(x=>timeToMin(x.s.time)>nowMin());setText('nextAlertText',future[0]?`Далее: ${future[0].s.time} · ${future[0].s.title}`:'Дальше нет — отдых');renderStagePercents(info);renderNowFocus(info)}
 // the day of a record: its dateKey, or for old records without one, the local day of «at»
 function txDay(x){return x?.dateKey||(validDate(x?.at)?keyDay(validDate(x.at)):'')}
 function daySum(arr,key=keyDay()){return (arr||[]).filter(x=>x&&txDay(x)===key).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0)}
@@ -7785,13 +7774,6 @@ window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloud
 
 (function(){const fab=document.getElementById('quickAddBtn');if(!fab)return;let last=window.scrollY||0,t;
   addEventListener('scroll',()=>{const y=window.scrollY||0;if(y>last+8)fab.classList.add('jl-fab-away');else if(y<last-8)fab.classList.remove('jl-fab-away');last=y;clearTimeout(t);t=setTimeout(()=>fab.classList.remove('jl-fab-away'),1400)},{passive:true})})();
-
-;(()=>{let card,back;
-const close=()=>{if(!card)return;card.classList.remove('jl-full');back.remove();card.scrollIntoView({block:'center'});card=null};
-const open=c=>{close();card=c;c.classList.add('jl-full');back=document.createElement('button');back.type='button';back.className='jl-back';back.textContent='← Назад';back.onclick=close;c.parentNode.appendChild(back)};
-document.addEventListener('click',e=>{if(e.target.closest('.bottom-nav,nav'))return close();const h=e.target.closest('.view .card h2');if(!h||e.target.closest('button,a,input,[role=button]'))return;const c=h.closest('.card');c===card?close():open(c)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-})();
 </script>
 </body>
 </html>
