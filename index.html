@@ -3176,6 +3176,17 @@ html body .view .card::before,html body .view .card::after{display:none!importan
 html body .view .card.jl-full{position:fixed!important;inset:0;z-index:40;margin:0!important;background:linear-gradient(var(--panel),var(--panel)) var(--bg,#0f1722)!important;background-color:var(--bg,#0f1722)!important;border-radius:0!important;overflow:auto;overscroll-behavior:contain;padding-top:calc(64px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important;animation:jlIn .18s ease-out}
 .jl-back{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:41;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
 @keyframes jlIn{from{opacity:0}to{opacity:1}}
+.view .card .v-kpi{--kc:#c9a45c!important;background:var(--soft)!important;border-color:var(--line)!important}
+.view .v-kpi::before,.view .v-kpi::after{display:none!important}
+html body .view .card .ring-state{--blue:#c9a45c;--cyan:#c9a45c;--orange:#c9a45c;--green:#c9a45c;--purple:#c9a45c}
+html body nav button svg{color:inherit!important;stroke:currentColor}
+html body nav button.active{color:#c9a45c!important;border-color:#c9a45c!important}
+:root[data-theme=light] body nav button.active{color:#7a5b16!important}
+.jl-timer b{display:block;font-size:44px;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.jl-timer .btn{width:100%;min-height:48px}
+html:root:root:root[data-theme] .view .v-kpi4 .v-kpi:nth-child(n){background:var(--soft)!important;border-color:var(--line)!important}
+html:root:root:root[data-theme] .view .v-kpi4 .v-kpi:nth-child(n) span i{filter:grayscale(1) sepia(.75) saturate(1.5) brightness(.95);box-shadow:none!important}
+html:root:root:root[data-theme] .view .v-kpi4 .v-kpi:nth-child(n)::after{display:none!important}
 </style>
 
 
@@ -3320,7 +3331,8 @@ html body .view .card.jl-full{position:fixed!important;inset:0;z-index:40;margin
     <div class="jl-free" id="freePlan"></div>
   </div>
 
-  <div class="card jl-habits">
+  <div class="card jl-timer"><h2 class="v-title">Фокус 25 минут</h2><div class="v-sub">Одно дело, без телефона и соцсетей</div><b id="focusTime">25:00</b><button type="button" class="btn" id="focusBtn">Начать</button></div>
+<div class="card jl-habits">
     <div class="row"><div><h2 class="v-title"><svg class="ui-icon jl-emo" aria-hidden="true"><use href="#i-flame"></use></svg>Привычки</h2><div class="v-sub" id="habitSummary">Отмечай каждый день — серия растёт</div></div><div class="jl-head-act"><span class="jl-miniring" id="habitRing" aria-hidden="true"></span><button class="v-add sm" type="button" id="addHabitBtn" aria-label="Добавить привычку" title="Добавить привычку"><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"></use></svg></button></div></div>
     <div class="jl-habit-list" id="habitList"></div>
     <div class="jl-hweek" id="habitWeek" aria-label="Привычки за 7 дней"></div>
@@ -6452,7 +6464,7 @@ function renderDayLedger(){
   const sig=JSON.stringify(L);if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const max=Math.max(1,...L.cats.map(c=>c[1].v));
   const pill=(e,label,[a,b])=>`<div class="jl-lg-pill${b&&a>=b?' full':''}"><span aria-hidden="true">${e}</span><b>${a}/${b}</b><small>${label}</small></div>`;
-  box.innerHTML=`<div class="jl-lg-head"><b>📒 Отчёт за сегодня</b><small>${L.count} ${plural(L.count,'операция','операции','операций')}</small></div>
+  box.innerHTML=`<div class="jl-lg-head"><b>Отчёт за сегодня</b><small>${L.count} ${plural(L.count,'операция','операции','операций')}</small></div>
   <div class="jl-lg-grid">
    <div class="jl-lg-k in"><small>Заработал</small><b>+${m(L.inc)}</b></div>
    <div class="jl-lg-k out"><small>Потратил</small><b>−${m(L.out)}</b></div>
@@ -6556,7 +6568,7 @@ function renderDebtPlan(){
   <div class="dp-grid"><div class="dp-cell"><span>Платишь ${esc(fmtNum(pay))} / мес</span><b>${esc(freedomMonthText(freedomDays(debt,pay)))}</b><small>через ${esc(monthsText(m0))}</small></div>
   <div class="dp-cell gold"><span>Если <span id="dpAltPay">${esc(fmtNum(alt))}</span> / мес</span><b id="dpAltDate">—</b><small id="dpAltGain">—</small></div></div>
   <label class="dp-slider"><span>А если платить больше — подвигай</span><input type="range" id="dpRange" min="${min}" max="${max}" step="${step}" value="${alt}" aria-label="Платёж по долгу в месяц"></label>
-  <div class="dp-inputs"><label><span>💵 Заработаю в этом месяце</span><input id="dpIncome" type="number" min="0" inputmode="decimal" value="${esc(state.income||'')}" placeholder="сколько планируешь"></label><label><span>🏦 Плачу по долгу в месяц</span><input id="dpPay" type="number" min="0" inputmode="decimal" value="${esc(pay)}"></label></div>
+  <div class="dp-inputs"><label><span>Заработаю в этом месяце</span><input id="dpIncome" type="number" min="0" inputmode="decimal" value="${esc(state.income||'')}" placeholder="сколько планируешь"></label><label><span>🏦 Плачу по долгу в месяц</span><input id="dpPay" type="number" min="0" inputmode="decimal" value="${esc(pay)}"></label></div>
   <div class="dp-left" id="dpLeft"></div>`;
   const upd=v=>{const m1=payoffMonths(debt,v),gain=m0-m1;setText('dpAltPay',fmtNum(v));setText('dpAltDate',freedomMonthText(freedomDays(debt,v)));setText('dpAltGain',gain>0?'на '+monthsText(gain)+' раньше':'так же, как сейчас')};
   upd(alt);
@@ -6577,7 +6589,7 @@ function renderFreedomPath(){
   const sig=[f.base,f.left,f.won.join(','),currencyLabel()].join('|');if(el.dataset.sig===sig)return;el.dataset.sig=sig;
   const next=FREEDOM_STOPS.find(x=>f.pct<x),nextSum=next?Math.max(0,Math.ceil(f.base*next/100)-f.paid):0;
   const stops=[0,...FREEDOM_STOPS].map(x=>`<li class="${f.pct>=x?'on':''}${x===next?' next':''}" style="--x:${x}%"><i aria-hidden="true">${x===100?'🕊️':f.pct>=x?'★':'·'}</i><small>${x===0?'старт':x===100?'свобода':x+'%'}</small></li>`).join('');
-  el.innerHTML=`<div class="jl-fpath-head"><b>🛤️ Путь к свободе</b><small>${f.left>0?'выплачено '+f.pct+'%':'ты свободен от долга'}</small></div>
+  el.innerHTML=`<div class="jl-fpath-head"><b>Путь к свободе</b><small>${f.left>0?'выплачено '+f.pct+'%':'ты свободен от долга'}</small></div>
   <div class="jl-fpath-track"><i style="transform:scaleX(${(f.pct/100).toFixed(3)})"></i></div><ol class="jl-fpath-stops">${stops}</ol>
   <div class="jl-fpath-foot">${f.left>0?`До ${next===100?'свободы':'победы «'+next+'%»'} — ${esc(fmtMoney(nextSum))} · ${esc(debtFreeLine())}`:`Все ${esc(fmtMoney(f.base))} выплачены. Теперь эти деньги работают на цель.`}</div>`;
 }
@@ -6611,7 +6623,7 @@ function salaryAskText(t){return `Отложи ${fmtMoney(t.amount)} на «${t.
 function askSalary(why){
   const month=keyDay().slice(0,7),t=salaryDebt();if(!t||state.debts.salaryAsk===month)return false;
   state.debts.salaryAsk=month;saveState();
-  notify('💵 Пришла зарплата?',salaryAskText(t),'finance',{taskId:'debtpay:'+month});renderSalaryAsk();return true;
+  notify('Пришла зарплата?',salaryAskText(t),'finance',{taskId:'debtpay:'+month});renderSalaryAsk();return true;
 }
 function salaryPaid(month){
   if(state.debts.salaryDone===month)return true;const t=salaryDebt();if(!t)return false;
@@ -6623,7 +6635,7 @@ function salaryPaid(month){
 }
 function renderSalaryAsk(){
   const el=$('todaySalary');if(!el)return;const month=keyDay().slice(0,7),t=salaryDebt(),show=!!t&&state.debts?.salaryAsk===month&&state.debts?.salaryDone!==month;
-  if(el.hidden!==!show)el.hidden=!show;if(show)textOf($('todaySalaryText')).v='💵 Пришла зарплата? '+salaryAskText(t);
+  if(el.hidden!==!show)el.hidden=!show;if(show)textOf($('todaySalaryText')).v='Пришла зарплата? '+salaryAskText(t);
 }
 function checkSalaryDay(now=new Date()){
   const pd=Number(state.debts?.payday);if(!(pd>=1&&pd<=31)||now.getHours()<9)return;
@@ -7694,7 +7706,7 @@ function bindV57(){
   $('pfLogout').onclick=async()=>{if(await appConfirm('Выйти из '+APP_NAME+'? Все данные сохранены в облаке и вернутся после входа — на этом телефоне они будут удалены.',{title:'Выйти из аккаунта?',ok:'Выйти',danger:true}))cloudLogout()};
   $$('[data-layout-mode]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>setText('setModeVal',layoutChoice()==='auto'?'Авто':document.body.dataset.layout==='desktop'?'ПК':'Мобильный'),0)));
   // Android «Назад» walks this history: first closes an open sheet, then returns to the previous screen.
-  window.addEventListener('popstate',e=>{if(skipPops>0){skipPops--;if(!skipPops)pendingPushes.splice(0).forEach(st=>{try{history.pushState(st,'')}catch(err){}});return}if($('modalBack').classList.contains('open')){closeModal(true);return}navDepth=Math.max(0,navDepth-1);showView(e.state?.lcView||'viewToday',{push:false})});
+  window.addEventListener('popstate',e=>{if(skipPops>0){skipPops--;if(!skipPops)pendingPushes.splice(0).forEach(st=>{try{history.pushState(st,'')}catch(err){}});return}if($('modalBack').classList.contains('open')){closeModal(true);return}if(window.jlClose&&window.jlClose())return;navDepth=Math.max(0,navDepth-1);showView(e.state?.lcView||'viewToday',{push:false})});
   try{history.replaceState({lcView:currentView},'')}catch(e){}
 }
 function bind(){
@@ -7787,11 +7799,15 @@ window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloud
   addEventListener('scroll',()=>{const y=window.scrollY||0;if(y>last+8)fab.classList.add('jl-fab-away');else if(y<last-8)fab.classList.remove('jl-fab-away');last=y;clearTimeout(t);t=setTimeout(()=>fab.classList.remove('jl-fab-away'),1400)},{passive:true})})();
 
 ;(()=>{let card,back;
-const close=()=>{if(!card)return;card.classList.remove('jl-full');back.remove();card.scrollIntoView({block:'center'});card=null};
-const open=c=>{close();card=c;c.classList.add('jl-full');back=document.createElement('button');back.type='button';back.className='jl-back';back.textContent='← Назад';back.onclick=close;c.parentNode.appendChild(back)};
-document.addEventListener('click',e=>{if(e.target.closest('.bottom-nav,nav'))return close();const h=e.target.closest('.view .card h2');if(!h||e.target.closest('button,a,input,[role=button]'))return;const c=h.closest('.card');c===card?close():open(c)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const close=()=>{if(!card)return false;card.classList.remove('jl-full');back.remove();card.scrollIntoView({block:'center'});card=null;return true};window.jlClose=close;
+const open=c=>{close();card=c;c.classList.add('jl-full');back=document.createElement('button');back.type='button';back.className='jl-back';back.textContent='← Назад';back.onclick=()=>history.back();c.parentNode.appendChild(back);try{history.pushState({lcView:history.state?.lcView||'viewToday'},'')}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest('.bottom-nav,nav'))return close();const h=e.target.closest('.view .card h2');if(!h||e.target.closest('button,a,input,[role=button]'))return;const c=h.closest('.card');c===card?history.back():open(c)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card)history.back()});
 })();
+
+;(()=>{const b=document.getElementById('focusBtn'),t=document.getElementById('focusTime');let id=0,end=0;
+const stop=(txt)=>{clearInterval(id);id=0;t.textContent=txt;b.textContent='Начать'};
+b.addEventListener('click',()=>{if(id)return stop('25:00');end=Date.now()+1500000;b.textContent='Остановить';const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(!n){navigator.vibrate?.([200,100,200]);return stop('Готово')}t.textContent=String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};id=setInterval(tick,500);tick()})})();
 </script>
 </body>
 </html>
