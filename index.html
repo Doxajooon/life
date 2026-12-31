@@ -4155,7 +4155,7 @@ function applyV73(s){
   if(typeof s.settings.loudReminders!=='boolean')s.settings.loudReminders=true;
   // 74.2: prayer times — no value means «follow the hadiths» (prayerOn()); only clean wrong types
   if('prayerOn' in s.settings&&typeof s.settings.prayerOn!=='boolean')delete s.settings.prayerOn;
-  if('briefToday' in s.settings&&typeof s.settings.briefToday!=='boolean')delete s.settings.briefToday;
+  if('briefToday' in s.settings&&typeof s.settings.briefToday!=='boolean')delete s.settings.briefToday;try{if(s.settings.briefToday===true&&!localStorage.getItem('jlBriefReset')){s.settings.briefToday=false;localStorage.setItem('jlBriefReset','1')}}catch(e){}
   if('palette' in s.settings&&!['logo','sunset','forest','ocean'].includes(s.settings.palette))delete s.settings.palette;
   for(const k of ['prayerCity','prayerAsr'])if(k in s.settings&&typeof s.settings[k]!=='string')delete s.settings[k];
   // 74.2: «Путь к свободе» — the stops already passed before 74.2 count as won (no confetti for the past)
