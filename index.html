@@ -3185,6 +3185,8 @@ html:root:root:root .modal .close-row{box-shadow:0 -30px 0 0 var(--panel)}
 html:root:root:root .modal>.grab{position:relative;z-index:4}
 html:root:root:root .modal .field+.field,html:root:root:root .modal .jl-ms-autobox{margin-top:10px}
 html:root:root:root .modal .stack>.ge-photo{margin-bottom:12px}
+html:root:root:root .v-goal-foot{flex-wrap:wrap;row-gap:2px}
+html:root:root:root .v-goal-foot>span:last-child{white-space:nowrap;margin-left:auto}
 </style>
 
 
@@ -5707,7 +5709,7 @@ function parseGoalAI(text){
 }
 
 async function requestGoalAI(force=false,manual=false){
-  if(goalAiBusy||state.ai?.enabled===false||!cloudAuth()?.access_token)return;
+  if(goalAiBusy){if(manual)toast('AI уже работает','Подожди, ответ появится здесь');return}if(state.ai?.enabled===false||!cloudAuth()?.access_token)return;
   const key=goalAIKey();if(!force&&state.goal.aiPlan?.goalKey===key)return;
   // 74.5: one request at a time — while Google is busy the app waits and retries itself
   {const j=aiJob('goal');if(j){if(manual){if(j.silent){j.silent=false;aiJobsSave()}const t=aiWaitText('goal');setText('goalAiState','⏳ '+t);toast(t)}return}}
@@ -5799,8 +5801,9 @@ function renderMilestones(){
       ${a.hint?`<small class="jl-ms-auto">📊 ${esc(a.hint)}</small>`:''}<small class="jl-ms-todo">${inl('arrow-right')} Чтобы закрыть: ${esc(milestoneCloseHint(m,i,n))}</small>
       <button class="jl-pill jl-ms-add" type="button" data-ms-task="${esc(m.id)}">${svgIcon('i-plus')} Задача к этапу</button></div>${chk}</div>`;
     const prev=i>0?i:1;return `<div class="jl-step todo locked"><span class="jl-step-dot" aria-hidden="true">${inl('lock')}</span><div class="jl-step-body"><b>${esc(m.title)}</b><small>${inl('lock')} Откроется после этапа ${prev}${pct>0?` · уже ${pct}%`:''}</small></div>${chk}</div>`;
-  }).join('')||'<div class="v-empty">Этапов нет — добавь их в «Изменить цель».</div>';
-  box.style.setProperty('--f',n>1?String(Math.min(1,doneN/(n-1))):'0');
+  }).join('')||'<div class="v-empty">Этапов нет.<br><button type="button" class="btn small" data-ms-add style="margin-top:10px">Добавить этапы</button></div>';
+  {const a=box.querySelector('[data-ms-add]');if(a)a.onclick=()=>{openGoalEdit();$('gMilestones')?.focus()}}
+   box.style.setProperty('--f',n>1?String(Math.min(1,doneN/(n-1))):'0');
   if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html}
   box.querySelectorAll('[data-ms-task]').forEach(b=>b.onclick=()=>openTaskForm(b.dataset.msTask));
 }
@@ -7104,9 +7107,9 @@ function goalLag(g){
   const p=goalProgress(g);if(!p.target||!p.targetDate||p.done)return null;
   const end=new Date(p.targetDate+'T23:59:59').getTime(),start=Date.parse(g?.createdAt||'')||end-180*DAY_MS;if(end<=start)return null;
   const frac=clamp((Date.now()-start)/(end-start),0,1),expected=Math.round(p.target*frac),diff=Math.round(p.collected-expected),perDay=p.target/((end-start)/DAY_MS);
-  return {expected,diff,days:perDay>0?Math.ceil(Math.abs(diff)/perDay):0,frac};
+  return {expected,diff,days:perDay>0?Math.ceil(Math.abs(diff)/perDay):0,frac,perDay,fresh:diff<0&&Date.now()-start<3*DAY_MS};
 }
-function lagText(l){if(!l)return '';if(Math.abs(l.diff)<1)return '✅ Идёшь точно по плану';return l.diff<0?`⏳ Отстаёшь на ${fmtMoney(-l.diff)} (≈${l.days} ${plural(l.days,'день','дня','дней')})`:`🚀 Опережаешь на ${fmtMoney(l.diff)}`}
+function lagText(l){if(!l)return '';if(l.fresh)return `🌱 Начало: нужно ≈ ${fmtMoney(Math.ceil(l.perDay))} в день`;if(Math.abs(l.diff)<1)return '✅ Идёшь точно по плану';return l.diff<0?`⏳ Отстаёшь на ${fmtMoney(-l.diff)} (≈${l.days} ${plural(l.days,'день','дня','дней')})`:`🚀 Опережаешь на ${fmtMoney(l.diff)}`}
 function renderGoalHero(){
   const main=(state.goals||[]).find(g=>g.main),f=goalFinanceMetrics(),pct=f.target?clamp(f.pct,0,100):0,C=2*Math.PI*50,ring=$('goalRing');
   if(ring){ring.style.strokeDasharray=C.toFixed(1);ring.style.strokeDashoffset=(C*(1-pct/100)).toFixed(1)}
@@ -7117,7 +7120,7 @@ function renderGoalHero(){
    setText('ghSaved',fmtShort(f.target?Math.min(f.target,f.available):f.saved));setText('ghSavedSub',cur+(f.saved?` · в цели ${fmtShort(f.saved)}`:''));
    setText('ghLeft',f.target?(f.completed?'0 🎉':fmtShort(f.remaining)):'—');setText('ghLeftSub',f.target?(f.targetDate&&goalDaysLeft(f.targetDate)!==null?`${cur} · ${goalDaysLeft(f.targetDate)} дн.`:cur):'задай сумму');
    setText('ghPassed',f.target?pct+'%':ms.length?`${msDone}/${ms.length}`:'—');setText('ghPassedSub',ms.length?`этапов ${msDone} из ${ms.length}`:'пути');}
-  const l=main?goalLag(main):null,el=$('goalLag');if(el){el.hidden=!l;if(l){el.innerHTML=lagText(l).replace('✅ ',inl('check')+' ').replace('⏳ ',inl('clock')+' ').replace('🚀 ',inl('arrow-up')+' ');el.className='jl-lag '+(l.diff<0?'behind':'ahead')}}
+  const l=main?goalLag(main):null,el=$('goalLag');if(el){el.hidden=!l;if(l){el.innerHTML=lagText(l).replace('✅ ',inl('check')+' ').replace('⏳ ',inl('clock')+' ').replace('🚀 ',inl('arrow-up')+' ');el.className='jl-lag '+(l.diff<0&&!l.fresh?'behind':'ahead')}}
 }
 
 // «Достигнуто»: what you wrote yourself plus what the app sees you earned — closed stages, the reached goal,
