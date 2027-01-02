@@ -3187,6 +3187,12 @@ html:root:root:root .modal .field+.field,html:root:root:root .modal .jl-ms-autob
 html:root:root:root .modal .stack>.ge-photo{margin-bottom:12px}
 html:root:root:root .v-goal-foot{flex-wrap:wrap;row-gap:2px}
 html:root:root:root .v-goal-foot>span:last-child{white-space:nowrap;margin-left:auto}
+.fl-row{display:flex;justify-content:space-between;gap:10px;margin-top:10px}.fl-row>span{min-width:0;overflow-wrap:anywhere}.fl-row>b{white-space:nowrap}
+.fl-bar{height:8px;border-radius:8px;background:var(--line);margin-top:4px;overflow:hidden}.fl-bar>i{display:block;height:100%;background:currentColor}
+.fl-plus{color:#6fdc9f}.fl-minus{color:#ff9d9d}.fl-goal{color:#f0c36b}
+:root[data-theme="light"] .fl-plus{color:#0f6b3c}:root[data-theme="light"] .fl-minus{color:#a3262b}:root[data-theme="light"] .fl-goal{color:#7a5200}
+.fl-input{width:100%;min-height:44px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);padding:8px 11px}
+.fl-add{width:100%;min-height:44px}#moneyFlow,#goalsTotal{margin-bottom:12px}
 </style>
 
 
@@ -7110,7 +7116,26 @@ function goalLag(g){
   return {expected,diff,days:perDay>0?Math.ceil(Math.abs(diff)/perDay):0,frac,perDay,fresh:diff<0&&Date.now()-start<3*DAY_MS};
 }
 function lagText(l){if(!l)return '';if(l.fresh)return `🌱 Начало: нужно ≈ ${fmtMoney(Math.ceil(l.perDay))} в день`;if(Math.abs(l.diff)<1)return '✅ Идёшь точно по плану';return l.diff<0?`⏳ Отстаёшь на ${fmtMoney(-l.diff)} (≈${l.days} ${plural(l.days,'день','дня','дней')})`:`🚀 Опережаешь на ${fmtMoney(l.diff)}`}
+/* 75.57: итог по всем целям, очередь, быстрое пополнение и движение денег */
+function extraBox(id,anchor,where){let b=$(id);if(!b&&anchor){b=document.createElement('div');b.id=id;b.className='card';anchor.insertAdjacentElement(where,b)}return b}
+function paintBox(b,html){if(b&&b.dataset.sig!==html){b.dataset.sig=html;b.innerHTML=html;return true}return false}
+function moneySince(days){const from=Date.now()-days*DAY_MS,pick=(list,sign,name)=>(list||[]).map(x=>({at:Date.parse(x.at)||0,sum:sign*(Number(x.amount)||0),name:name(x)})).filter(x=>x.at>=from&&x.sum);
+  const toGoals=[...(state.goal?.finance?.contributions||[]),...(state.goals||[]).filter(g=>!g.main).flatMap(g=>g.contributions||[])];
+  return {income:pick(state.profits,1,x=>x.sourceGroup||'Доход'),spent:pick(state.expenses,-1,x=>x.category||'Расход'),goals:pick(toGoals,-1,()=>'В цель')}}
+function renderMoneyFlow(){const b=extraBox('moneyFlow',$('moneyTabs'),'afterend');if(!b)return;const m=moneySince(30),sum=l=>l.reduce((a,x)=>a+Math.abs(x.sum),0),rows=[['Пришло',sum(m.income),'plus','+'],['Потрачено',sum(m.spent),'minus','−'],['Ушло в цели',sum(m.goals),'goal','−']],max=Math.max(1,...rows.map(r=>r[1]));
+  const last=[...m.income,...m.spent,...m.goals].sort((x,y)=>y.at-x.at).slice(0,10),cats={};m.spent.forEach(x=>cats[x.name]=(cats[x.name]||0)-x.sum);
+  paintBox(b,`<h2 class="v-title">Куда ушли деньги · 30 дней</h2>${rows.map(([t,v,c,sg])=>`<div class="fl-row"><span>${t}</span><b class="fl-${c}">${v?sg:''}${esc(fmtMoney(v))}</b></div><div class="fl-bar"><i class="fl-${c}" style="width:${Math.round(v/max*100)}%"></i></div>`).join('')}${Object.keys(cats).length?`<div class="sub">Больше всего: ${Object.entries(cats).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([n,v])=>`${esc(n)} — ${esc(fmtMoney(v))}`).join(', ')}</div>`:''}${last.map(x=>`<div class="fl-row"><span>${new Date(x.at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})} · ${esc(x.name)}</span><b class="fl-${x.sum>0?'plus':'minus'}">${x.sum>0?'+':'−'}${esc(fmtMoney(Math.abs(x.sum)))}</b></div>`).join('')||'<div class="sub">Пока нет записей. Добавь доход или расход кнопкой «+».</div>'}`)}
+function renderGoalsTotal(){const anchor=$('goalPulseCard')||$('viewGoal')?.querySelector('.jl-goalhero');const b=extraBox('goalsTotal',anchor,'afterend');if(!b)return;
+  const list=(state.goals||[]).map(g=>({g,p:goalProgress(g)})).filter(x=>x.p.target&&!x.p.done).sort((x,y)=>(x.p.targetDate||'9999').localeCompare(y.p.targetDate||'9999'));b.hidden=!list.length;if(!list.length)return;
+  const need=list.reduce((a,x)=>a+(monthlyNeed(x.p.remaining,x.p.targetDate)||0),0),m=moneySince(90),all=[...m.income,...m.spent],span=all.length?Math.max(30,(Date.now()-Math.min(...all.map(x=>x.at)))/DAY_MS):30,free=Math.round(all.reduce((a,x)=>a+x.sum,0)/span*30.4);
+  let own=0;try{own=Number(localStorage.getItem('LIFE_GOAL_PACE'))||0}catch(e){}const pace=own||Math.max(0,free);let total=0;
+  const order=list.map((x,i)=>{total+=x.p.remaining;const when=pace?new Date(Date.now()+total/pace*30.4*DAY_MS):null,late=when&&x.p.targetDate&&when>new Date(x.p.targetDate+'T23:59:59');return `<div class="fl-row"><span>${i+1}. ${esc(x.g.main?goalName():x.g.title)}</span><b class="${late?'fl-minus':'fl-plus'}">${when?when.toLocaleDateString('ru-RU',{month:'short',year:'numeric'}):'—'}</b></div>`}).join('');
+  if(paintBox(b,`<h2 class="v-title">Все цели вместе</h2><div class="fl-row"><span>Нужно в месяц</span><b>${esc(fmtMoney(need))}</b></div><div class="fl-row"><span>Остаётся у тебя в месяц</span><b class="${free>=need?'fl-plus':'fl-minus'}">${esc(fmtMoney(free))}</b></div><label class="sub" for="goalPace">Сколько можешь откладывать в месяц</label><input id="goalPace" class="fl-input" type="number" inputmode="numeric" min="0" placeholder="${Math.max(0,free)}" value="${own||''}"><div class="sub">Очередь по срокам: копим по одной. Дата — когда цель соберётся.${pace?'':' Впиши сумму, чтобы увидеть даты.'}</div>${order}`))
+    $('goalPace').onchange=e=>{try{localStorage.setItem('LIFE_GOAL_PACE',String(Math.max(0,Number(e.target.value)||0)))}catch(x){}renderGoalsTotal()}}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-goal-add]');if(b)openTransferForm({goalId:b.dataset.goalAdd,dir:'to-goal'})});
 function renderGoalHero(){
+  renderMoneyFlow();renderGoalsTotal();
+  {const c=$('goalChartCard'),m=goalFinanceMetrics();if(c)c.hidden=!m.saved&&!m.available&&!(state.goal?.finance?.contributions||[]).length}
   const main=(state.goals||[]).find(g=>g.main),f=goalFinanceMetrics(),pct=f.target?clamp(f.pct,0,100):0,C=2*Math.PI*50,ring=$('goalRing');
   if(ring){ring.style.strokeDasharray=C.toFixed(1);ring.style.strokeDashoffset=(C*(1-pct/100)).toFixed(1)}
   renderGoalSprout(typeof pct==='number'?pct:0);
@@ -7225,7 +7250,7 @@ function renderPulseGauge(v){
   if(val.dataset.v===String(v))return;const from=Number(val.dataset.v)||0;val.dataset.v=String(v);
   arc.style.strokeDasharray=v+' 100';needle.style.transform=`rotate(${-90+v*1.8}deg)`;
   setText('pgLabel',v>=80?'🔥 Жизнь кипит':v>=60?'✨ Отличный темп':v>=40?'🌤 Ровный день':v>=20?'🌱 Шаг за шагом':'🌙 Начни с малого');
-  setText('pgDeg',Math.round(v*1.8)+'° из 180° · общий пульс');
+  setText('pgDeg','Все сферы вместе. График ниже — только дела за день, круги — каждая сфера отдельно');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),dur=reduce?0:900;
   const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,n=Math.round(from+(v-from)*(1-Math.pow(1-k,3)));val.innerHTML=n+'<small>%</small>';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
 }
@@ -7309,7 +7334,7 @@ function renderGoals(){
   const list=$('goalList');if(!list)return;
   const all=[...(state.goals||[])],goals=all.filter(g=>!g.main).sort((a,b)=>Date.parse(a.createdAt||0)-Date.parse(b.createdAt||0));
   let doneCount=all.filter(g=>g.main&&goalProgress(g).done).length;
-  painter(list).html=goals.map(g=>{const p=goalProgress(g);if(p.done)doneCount++;const title=g.main?goalName():g.title;return `<button class="card v-goal-item" type="button" data-goal-open="${esc(g.id)}" style="--gc:${goalColor(g)}">${goalPhoto(g)?`<span class="v-goal-ico has-photo"><img src="${esc(goalPhoto(g))}" alt=""></span>`:`<span class="v-goal-ico">${svgIcon(ICON_IDS[g.icon]||'i-target')}</span>`}<span style="min-width:0"><span class="v-goal-top"><span class="v-goal-name">${esc(title)}${g.main?'<span class="v-badge">Главная</span>':''}${p.done?'<span class="v-badge ok">Готово</span>':''}</span></span><span class="v-goal-sum" style="display:block">${p.target?`<b>${esc(fmtMoney(p.target))}</b> · собрано ${esc(fmtMoney(p.collected))}`:'Сумма не задана'}</span><span class="v-bar-row"><span class="v-bar" style="display:block"><i style="width:${p.pct}%"></i></span><span class="v-goal-pct">${p.pct}%</span></span><span class="v-goal-foot"><span>${esc(lagText(goalLag(g))||daysLeftText(p))}</span><span>${p.target&&!p.done?'Ещё '+esc(fmtMoney(p.remaining)):''}</span></span></span></button>`}).join('')||'<div class="v-empty">Других целей нет. Добавь кнопкой «+» вверху.</div>';
+  painter(list).html=goals.map(g=>{const p=goalProgress(g);if(p.done)doneCount++;const title=g.main?goalName():g.title;return `<button class="card v-goal-item" type="button" data-goal-open="${esc(g.id)}" style="--gc:${goalColor(g)}">${goalPhoto(g)?`<span class="v-goal-ico has-photo"><img src="${esc(goalPhoto(g))}" alt=""></span>`:`<span class="v-goal-ico">${svgIcon(ICON_IDS[g.icon]||'i-target')}</span>`}<span style="min-width:0"><span class="v-goal-top"><span class="v-goal-name">${esc(title)}${g.main?'<span class="v-badge">Главная</span>':''}${p.done?'<span class="v-badge ok">Готово</span>':''}</span></span><span class="v-goal-sum" style="display:block">${p.target?`<b>${esc(fmtMoney(p.target))}</b> · собрано ${esc(fmtMoney(p.collected))}`:'Сумма не задана'}</span><span class="v-bar-row"><span class="v-bar" style="display:block"><i style="width:${p.pct}%"></i></span><span class="v-goal-pct">${p.pct}%</span></span><span class="v-goal-foot"><span>${esc(lagText(goalLag(g))||daysLeftText(p))}</span><span>${p.target&&!p.done?'Ещё '+esc(fmtMoney(p.remaining)):''}</span></span></span></button>${p.done?'':`<button type="button" class="btn small fl-add" data-goal-add="${esc(g.id)}" aria-label="Пополнить: ${esc(title)}">+ Пополнить</button>`}`}).join('')||'<div class="v-empty">Других целей нет. Добавь кнопкой «+» вверху.</div>';
   setText('goalsSummary',`${all.length} ${plural(all.length,'цель','цели','целей')} · достигнуто ${doneCount}`);
   $$('[data-goal-open]').forEach(b=>b.onclick=()=>openGoalEditor(b.dataset.goalOpen));
 }
