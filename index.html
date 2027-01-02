@@ -3166,6 +3166,20 @@ html:root:root:root:root:root:root .jl-flex-row label{display:flex;align-items:c
 html:root:root:root:root:root:root .jl-flex-row input{min-width:0;width:128px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:15px}
 html:root:root:root:root:root:root .jl-flex-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 html body .v-row:has(>select){flex-wrap:wrap;grid-template-columns:auto 1fr}html body .v-row>select{flex:1 1 100%;grid-column:2;width:auto;max-width:100%;min-height:44px}
+#viewGoal .v-pulse button:disabled{opacity:1!important;filter:none!important}
+.jl-gone{display:none!important}body.jl-brief #tgCard.jl-gone{display:block!important}
+.jl-land{display:block;width:100%;height:auto;margin-top:10px;border-radius:14px;background:linear-gradient(#22344f,#1a2a3c)}
+.jl-land .sun{fill:#e7c27a}.jl-land .m1{fill:#33506b}.jl-land .m2{fill:#2c5a4c}
+.jl-land .way{fill:none;stroke:#f1dfb4;stroke-width:2.5;stroke-dasharray:6 6}
+.jl-land .flag{fill:#e7c27a;stroke:#e7c27a;stroke-width:2}
+.jl-land .me{fill:#fff;stroke:#c9a45c;stroke-width:3;animation:jlMe 2s ease-in-out infinite}
+@keyframes jlMe{50%{opacity:.55}}
+#flexBar:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}#flexBar>*{min-width:0;max-width:100%}#flexBar input{width:100%;min-width:0}
+.jl-rhythm{background:linear-gradient(165deg,#26344f 0%,#1b2b3d 55%,#1d3a35 100%)!important}
+:root[data-theme=light] .jl-rhythm{background:var(--panel)!important}
+nav button.active svg{animation:jlPop .45s ease-out}
+@keyframes jlPop{40%{transform:scale(1.25) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.jl-land *,nav svg{animation:none!important}}
 </style>
 
 
@@ -6568,7 +6582,7 @@ function renderFreedomPath(){
   const next=FREEDOM_STOPS.find(x=>f.pct<x),nextSum=next?Math.max(0,Math.ceil(f.base*next/100)-f.paid):0;
   const stops=[0,...FREEDOM_STOPS].map(x=>`<li class="${f.pct>=x?'on':''}${x===next?' next':''}" style="--x:${x}%"><i aria-hidden="true">${x===100?'🕊️':f.pct>=x?'★':'·'}</i><small>${x===0?'старт':x===100?'свобода':x+'%'}</small></li>`).join('');
   el.innerHTML=`<div class="jl-fpath-head"><b>🛤️ Путь к свободе</b><small>${f.left>0?'выплачено '+f.pct+'%':'ты свободен от долга'}</small></div>
-  <div class="jl-fpath-track"><i style="transform:scaleX(${(f.pct/100).toFixed(3)})"></i></div><ol class="jl-fpath-stops">${stops}</ol>
+  <svg class="jl-land" viewBox="0 0 320 110" aria-hidden="true"><circle class="sun" cx="276" cy="24" r="12"/><path class="m1" d="M0 96 62 40l40 34 56-52 58 56 40-30 64 48v14H0z"/><path class="m2" d="M0 104c60-26 110 6 170-10s100-14 150 0v16H0z"/><path class="way" d="M14 100C70 82 96 104 150 90s90-4 118-40"/><path class="flag" d="M268 50V30l16 6-16 6"/><circle class="me" r="6" cx="${(14+254*Math.min(100,f.pct)/100).toFixed(0)}" cy="${(100-50*Math.pow(Math.min(100,f.pct)/100,2)).toFixed(0)}"/></svg><div class="jl-fpath-track"><i style="transform:scaleX(${(f.pct/100).toFixed(3)})"></i></div><ol class="jl-fpath-stops">${stops}</ol>
   <div class="jl-fpath-foot">${f.left>0?`До ${next===100?'свободы':'победы «'+next+'%»'} — ${esc(fmtMoney(nextSum))} · ${esc(debtFreeLine())}`:`Все ${esc(fmtMoney(f.base))} выплачены. Теперь эти деньги работают на цель.`}</div>`;
 }
 function checkFreedomPath(){
@@ -7775,6 +7789,14 @@ window.addEventListener('online',()=>{refreshCloudUI();if(appReadyForSync&&cloud
 
 (function(){const fab=document.getElementById('quickAddBtn');if(!fab)return;let last=window.scrollY||0,t;
   addEventListener('scroll',()=>{const y=window.scrollY||0;if(y>last+8)fab.classList.add('jl-fab-away');else if(y<last-8)fab.classList.remove('jl-fab-away');last=y;clearTimeout(t);t=setTimeout(()=>fab.classList.remove('jl-fab-away'),1400)},{passive:true})})();
+
+;(()=>{const q=x=>document.querySelector(x),money=q('#moneyPaneOverview'),goal=q('#viewGoal');
+// each thing lives in its own section; «Сегодня» keeps only what is needed now
+if(goal)[q('#viewToday>.v-pulse')].forEach(e=>e&&goal.append(e));
+// on the goal screen the «Цель» ring would lead to itself, so it is only a figure there
+if(goal)goal.querySelectorAll('.v-pulse button').forEach(b=>{if(b.textContent.includes('Цель'))b.disabled=true});
+[q('#tgCard'),q('#tmBalance')?.closest('.card')].forEach(e=>e&&e.classList.add('jl-gone'));
+const after=q('#todayAfter'),rh=q('#viewToday>.jl-rhythm');if(after&&rh)after.before(rh)})();
 </script>
 </body>
 </html>
